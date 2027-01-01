@@ -63,7 +63,7 @@ const cover = (s, cls) => s.cover && IMG[s.cover] ? (([w, h]) => `<img class="${
 const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const I = { find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', list: 'M4 6h12M4 12h16M4 18h9', type: 'M4 19l5-14 5 14M6 14h6M16 19l2.5-7 2.5 7M17 17h3', star: 'M12 4l2.4 5 5.6.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.6-.8z', note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12.500h5', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', play: 'M8 5l11 7-11 7z', up: 'M12 20V5M6 11l6-6 6 6', chat: 'M4 5h16v11H10l-5 4v-4H4z', quote: 'M5 7h5v5c0 3-2 5-4 5M14 7h5v5c0 3-2 5-4 5' };
 const NAV = [['/p/advanced-search.html', 'المقالات'], ['/p/books.html', 'الكتب'], ['/p/live.html', 'المحاضرات'], ['/p/ayah.html', 'المصحف'], ['/p/questions.html', 'الأسئلة'], ['/p/differences.html', 'الفروق'], ['/p/roadmap.html', 'ابدأ من هنا'], ['/p/about.html', 'عن الدكتور']];
-const V = require('crypto').createHash('sha1').update(rd('src/style.css') + rd('src/fonts.css') + rd('src/app.js')).digest('hex').slice(0, 8);
+const V = require('crypto').createHash('sha1').update(rd('src/style.css') + rd('src/fonts.css') + rd('src/app.js') + rd('src/service-worker.js') + P.map(p => p.u + p.t + p.raw).join('')).digest('hex').slice(0, 8);
 function page(f, o) {
   const url = '/' + f.replace(/^index\.html$/, ''), nav = NAV.map(([h, t]) => `<a href="${h}"${h === url ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   out(f, `<!DOCTYPE html>
@@ -199,7 +199,7 @@ out('data/ayah.json', JSON.stringify({ i: /IDX = '([^']*)'/.exec(ay)[1], sur }))
 
 /* ---------- the rest ---------- */
 out('style.css', rd('src/fonts.css') + '\n' + rd('src/style.css')); out('app.js', rd('src/app.js')); out('.nojekyll', '');
-out('service-worker.js', rd('src/service-worker.js').replace('%%V%%', V));
+out('service-worker.js', rd('src/service-worker.js').split('%%V%%').join(V));
 out('manifest.json', JSON.stringify({ name: 'موسوعة أ.د. رشيد الجراح', short_name: 'الموسوعة', lang: 'ar', dir: 'rtl', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff', icons: [{ src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' }] }));
 const go = (f, to) => out(f, `<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>انتقلت الصفحة</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${to}"><a href="${to}">انتقل إلى الصفحة</a></html>`);
 Object.entries({ 'books.html': '/p/books.html', 'about.html': '/p/about.html', 'help.html': '/p/help.html', 'terms.html': '/p/terms.html', 'privacy-policy.html': '/p/privacy-policy.html', 'sync.html': '/p/notes.html', 'p/sync.html': '/p/notes.html', 'p/my-history.html': '/p/notes.html', 'posts/story_of_david_1.html': '/series/david.html', 'posts/story_of_david_2.html': '/series/david.html' }).forEach(x => go(...x));

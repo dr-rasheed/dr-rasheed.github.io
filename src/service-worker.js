@@ -5,6 +5,6 @@ self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promi
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/files/')) return;
   const fixed = /^\/(fonts|img|assets)\//.test(u.pathname) || u.search === '?%%V%%';
-  if (fixed) return e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(KEEP).then(c => c.put(e.request, k)); } return r; })));
+  if (fixed) return e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(u.search ? C : KEEP).then(c => c.put(e.request, k)); } return r; })));
   e.respondWith(fetch(e.request).then(r => { if (r.ok && !u.search) { const k = r.clone(); caches.open(KEEP).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Response.error())));
 });

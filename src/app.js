@@ -170,7 +170,7 @@ if ($('sform')) {
       if (me !== run) return; var L = []; sets[0].forEach(function (c, p) { var s = 0; for (var i = 0; i < sets.length; i++) { var y = sets[i].get(p); if (!y) return; s += Math.log(1 + y); } var tt = norm(D.p[p][1]); if (tt.indexOf(phrase) >= 0) s += 30; else if (terms.every(function (t) { return tt.indexOf(t) >= 0; })) s += 12; L.push([p, s]); });
       L.sort(function (a, b) { return b[1] - a[1]; }); 
       if (terms.length > 1 && L.length) { await Promise.all(L.slice(0, 36).map(async function (x) { var t = await txt1(x[0]); if (t.f.s.indexOf(phrase) >= 0) x[1] += 15; })); if (me !== run) return; L.sort(function (a, b) { return b[1] - a[1]; }); }
-      res = L; var c = L.length; info(c ? 'النتائج: ' + c + (c > 1 ? ' مقالة' : '') + (terms.length > 1 ? '. الأولى هي التي فيها العبارة كما كتبتها أو في عنوانها.' : '') : v ? '' : 'لا توجد هذه الكلمات معاً في مقالة واحدة. جرّب كلمات أقل.'); await more(me);
+      res = L; var c = L.length; info(c ? 'النتائج: ' + c + (c > 1 ? ' مقالة' : '') + (terms.length > 1 ? '. الأولى هي التي فيها العبارة كما كتبتها أو في عنوانها.' : '') : v ? '' : terms.length > 1 ? 'لا توجد هذه الكلمات معاً في مقالة واحدة. جرّب كلمات أقل.' : 'لا توجد هذه الكلمة في المقالات.'); await more(me);
     } catch (e) { if (me === run) info('تعذر البحث. تأكد من الاتصال ثم أعد المحاولة.'); }
   };
   var more = async function (me) {
