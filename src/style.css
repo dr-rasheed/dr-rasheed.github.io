@@ -114,7 +114,15 @@ mark{background:#f6e3a4;color:#22302a;border-radius:3px;padding:0 1px}mark.hl{cu
 .opinion-box,.qa-answer,.qa-question{padding-inline:.9em}.opinion-box>strong:first-child{margin-inline-start:-1.072em;padding-inline-start:1.072em}.quran-verse{font-size:1.2em;padding-inline:.5em}blockquote{padding:.9em 1em}.doi li{align-items:flex-start;flex-direction:column;gap:6px}#pick button{padding:0 8px}.foot{padding-bottom:40px}}
 @media(max-width:400px){.brand{font-size:19px}.bks{grid-template-columns:repeat(2,minmax(0,1fr))}.pn{grid-template-columns:1fr}.pn span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media print{.top,.foot,.side,.dock,.ribbon,.vids,.af,#pick,#toast{display:none!important}.read{display:block}.quran-verse,.qa-block,.opinion-box{break-inside:avoid}}
+/* the whole site kept in the browser: button with a ring that fills, and the corner notice */
+#save{position:relative}#save svg+svg{display:none}:root[data-saved=yes] #save{color:var(--green)}:root[data-saved=yes] #save svg{display:none}:root[data-saved=yes] #save svg+svg{display:block}
+:root[data-saved=run] #save::before{content:"";position:absolute;inset:1px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--sv,0)*1%),var(--line) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 0);mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 0)}
+.lnk{border:0;background:none;padding:8px 0;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:4px}:root[data-saved=yes] .lnk{display:none}
+#svb{width:100%;height:10px;accent-color:var(--gold)}
+#ready{position:fixed;z-index:65;bottom:24px;inset-inline-start:24px;display:grid;grid-template-columns:1fr 44px;align-items:center;max-width:calc(100% - 32px);background:var(--card);border:1px solid var(--thread);border-inline-start:5px solid var(--green);border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(20,40,25,.22)}#ready b{color:var(--green);font-size:18px}#ready span{grid-row:2}#ready .ib{grid-column:2;grid-row:1/3}
+@media(max-width:480px){.top .in{gap:0}.top .ib{width:40px}.top .brand{font-size:17px;gap:7px}.top .brand img{width:38px;height:38px}}
+@media(max-width:900px){#ready{bottom:76px;inset-inline-start:16px}}
+@media print{.top,.foot,.side,.dock,.ribbon,.vids,.af,#pick,#toast,#ready{display:none!important}.read{display:block}.quran-verse,.qa-block,.opinion-box{break-inside:avoid}}
 /* downloads, readers' comments */
 .dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;padding-bottom:10px}.dl1{border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;background:var(--card)}.dl1 h2{font-size:23px}.dl1 p{margin:0 0 6px;flex:1}
 .talk{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:0 16px}.talk summary{display:flex;gap:8px;align-items:center;padding:12px 0;cursor:pointer;font-weight:600;color:var(--green)}.talk ul{list-style:none;margin:0;padding:0}.talk li{border-top:1px solid var(--line);padding:12px 0}.talk li span{font-size:14px;margin-inline-start:10px}.af .talk li p{margin:4px 0 0;overflow-wrap:anywhere}

@@ -156,7 +156,10 @@ if ($('sform')) {
   var data = function () { return D0 = D0 || json('/data/posts.json').catch(function (e) { D0 = null; throw e; }); };
   var vocab = function () { return WORDS = WORDS || fetch('/data/words.txt?' + base).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return t.split('\n'); }).catch(function (e) { WORDS = null; throw e; }); };
   var shard = function (i) { return SHARD[i] = SHARD[i] || json('/data/w/' + i + '.json').catch(function (e) { delete SHARD[i]; throw e; }); };
-  var txt1 = function (i) { return TXT[i] = TXT[i] || fetch('/data/t/' + i + '.txt?' + base).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return { t: t, f: flat(t) }; }).catch(function (e) { delete TXT[i]; throw e; }); };
+  // the text of an article; where the site is kept in the browser it is taken from the article itself, so the separate text files are not kept twice
+  var own = function (i) { return data().then(function (D) { return caches.match(D.p[i][0]).then(function (r) { return r || fetch(D.p[i][0]); }); }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (h) { var b = new DOMParser().parseFromString(h, 'text/html').getElementById('body'); all('p,div,h1,h2,h3,h4,h5,h6,li,td,th,tr,blockquote,figcaption,br', b).forEach(function (x) { x.after(' '); }); return b.textContent.replace(/\s+/g, ' ').trim(); }); };
+  var sent = function (i) { return fetch('/data/t/' + i + '.txt?' + base).then(function (r) { if (!r.ok) throw 0; return r.text(); }); };
+  var txt1 = function (i) { return TXT[i] = TXT[i] || (root.dataset.saved === 'yes' ? own(i) : sent(i).catch(function () { return own(i); })).then(function (t) { return { t: t, f: flat(t) }; }).catch(function (e) { delete TXT[i]; throw e; }); };
   var info = function (t) { $('sinfo').textContent = t; };
   var verse = function (D, q) { var m = /^(?:سوره )?(.+?) (?:ايه )?(\d+)$/.exec(q), s = m && D.sur.findIndex(function (x) { return norm(x).replace(/ /g, '') === m[1].replace(/ /g, ''); }); return m && s >= 0 ? [s + 1, +m[2], D.sur[s]] : null; };
   var find = async function (q) {
@@ -201,5 +204,34 @@ if (location.hostname === 'dr-rasheed.github.io' && navigator.sendBeacon) {
   tell({ p: location.pathname.replace(/index\.html$/, ''), r: from, b: back });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { on = Date.now(); return; } secs = Math.round((Date.now() - on) / 1000); if (secs > 2) tell({ t: secs }); });
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/service-worker.js').catch(function () {});
+/* ---------- the whole site kept in this browser, only after the reader agrees; src/service-worker.js does the work ---------- */
+if ('serviceWorker' in navigator && window.caches && window.isSecureContext) {
+  navigator.serviceWorker.register('/service-worker.js').catch(function () {});
+  var SV = {}, cmd, tries, tmr, inst, count = function () { return Math.min(99, Math.floor(100 * SV.got / SV.total) || 0); };
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); inst = e; });
+  var ask = function (c) { cmd = c; tries = 0; send(); };
+  // asked again until the worker answers: a worker from an older visit does not know these words and is replaced within seconds
+  var send = function () { clearTimeout(tmr); if (tries++ < 40) tmr = setTimeout(send, 1500); var c = cmd; navigator.serviceWorker.ready.then(function (r) { var ch = new MessageChannel(); ch.port1.onmessage = function (e) { if (cmd !== c) return; cmd = 'state'; clearTimeout(tmr); show(e.data); if (SV.want && !SV.done) { tries = 0; tmr = setTimeout(send, SV.err ? 5000 : 1200); } }; r.active.postMessage(c, [ch.port2]); }); };
+  var show = function (d) {
+    SV = d; root.dataset.saved = d.done ? 'yes' : d.want ? 'run' : 'no'; all('[data-save=""]').forEach(function (b) { b.hidden = false; }); $('save').style.setProperty('--sv', count());
+    $('save').setAttribute('aria-label', d.done ? 'الموسوعة محفوظة للقراءة بلا إنترنت' : d.want ? 'جارٍ حفظ الموسوعة' : 'احفظ الموسوعة للقراءة بلا إنترنت');
+    var w = document.querySelector('.dl1 [data-save]'); if (w) w.textContent = d.done ? 'محفوظة في متصفحك' : d.want ? 'جارٍ الحفظ' : 'احفظها في المتصفح';
+    if ($('svd') && $('svd').open) draw();
+    if (d.done && !d.told) { var n = document.createElement('div'); n.id = 'ready'; n.setAttribute('role', 'status'); n.innerHTML = '<b>الموسوعة جاهزة</b><span>تقرؤها الآن كلها بلا إنترنت.</span><button class="ib" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'; n.querySelector('button').onclick = function () { n.remove(); }; document.body.appendChild(n); ask('told'); }
+  };
+  var draw = function () {
+    var m = SV.done ? 'yes' : SV.want ? 'run' : 'no', o = $('svd'), b = function (k, t, main) { return '<button class="btn' + (main ? ' main' : '') + '" type="button" data-save="' + k + '">' + t + '</button>'; };
+    if (!o || !o.open || o.dataset.m !== m) { o = sheet('svd', m === 'yes' ? '<h2>الموسوعة محفوظة هنا</h2><p>افتح الموقع من هذا المتصفح متى شئت، ولو بلا إنترنت. وكل مقالة جديدة تُضاف وحدها حين تتصل.</p><p class="mut">مشاهدة الفيديوهات وتنزيل كتب PDF يحتاجان إلى الإنترنت.</p><div class="btns">' + (inst ? b('add', 'ضع أيقونتها على الشاشة', 1) : '') + b('drop', 'احذفها من الجهاز') + '</div>'
+      : m === 'run' ? '<h2>جارٍ حفظ الموسوعة</h2><p><output id="svp"></output></p><progress id="svb" max="100" aria-label="ما حُفظ"></progress><p class="mut">تابع القراءة كما تشاء، ويظهر لك تنبيه حين تكتمل. وإن أغلقت الموقع يكمل الحفظ عند عودتك.</p><div class="btns">' + b('stop', 'أوقف الحفظ') + '</div>'
+      : '<h2>اقرأ الموسوعة بلا إنترنت</h2><p>%%N%% مقالة بصورها، مع البحث والمصحف والأسئلة، تُحفظ داخل هذا المتصفح. لا ملف تفتحه ولا برنامج تثبّته.</p><p class="mut">' + (SV.err === 'full' ? 'لم تكفِ المساحة في جهازك. أفرغ بعضها ثم أعد المحاولة.' : 'حجم التحميل نحو %%MB%% ميغابايت، ويجري وأنت تقرأ. وتأخذ من مساحة الجهاز نحو ضعف ذلك.') + '</p><div class="btns">' + b('go', SV.got ? 'أكمل الحفظ' : 'احفظها الآن', 1) + '<button class="btn" type="button" data-close>ليس الآن</button></div>'); o.dataset.m = m; }
+    if (m === 'run') { $('svp').textContent = SV.err ? 'انقطع الاتصال عند ' + count() + '%، ويكمل وحده حين يعود.' : 'اكتمل ' + count() + '%'; $('svb').value = count(); }
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-save]'), k = b && b.dataset.save; if (!b) return; if (!k) return draw();
+    if (k === 'add') { inst.prompt(); inst = null; return $('svd').close(); }
+    if (k === 'go') { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); SV.want = 1; SV.err = ''; draw(); }
+    if (k === 'drop') $('svd').close(); ask({ go: 'save', stop: 'stop', drop: 'drop' }[k]);
+  });
+  ask('state');
+}
 })();
