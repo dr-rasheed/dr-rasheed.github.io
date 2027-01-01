@@ -1,0 +1,1516 @@
+<div class="cert-studio-wrapper">
+
+  <div class="cert-privacy-banner">
+    <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+    <span>تُنشأ الشهادة محلياً من سجل قراءتك المحفوظ على جهازك فقط، ولا تُرسل أي بيانات خارج المتصفح.</span>
+  </div>
+
+  <!-- 1. Studio Controls & Reading Summary -->
+  <section class="cert-controls-card" aria-label="إعدادات شهادة التقدير والإنجاز">
+    <div class="cert-controls-grid">
+
+      <div class="cert-form-col">
+        <label class="cert-field-label" for="user-name-input">
+          <span class="material-symbols-outlined" aria-hidden="true">person</span>
+          <span>اسم القارئ كما سيظهر في الشهادة</span>
+        </label>
+        <input
+          type="text"
+          id="user-name-input"
+          class="cert-name-input"
+          placeholder="اكتب اسمك الكامل هنا..."
+          autocomplete="name"
+          maxlength="60"
+        />
+        <label class="cert-toggle-row" for="opt-show-log">
+          <input type="checkbox" id="opt-show-log" checked="checked" />
+          <span>إظهار سجل رحلة المطالعة (البداية والمنتصف والأحدث) بجانب الشهادة</span>
+        </label>
+      </div>
+
+      <div class="cert-metrics-col">
+        <div class="cert-kpis">
+          <div class="cert-kpi">
+            <span class="cert-kpi-val tabular-nums" id="pg-total">0</span>
+            <span class="cert-kpi-lbl">مقالا مكتملا</span>
+          </div>
+          <div class="cert-kpi accent" id="cert-kpi-level">
+            <span class="cert-kpi-val tabular-nums" id="pg-level">المستوى 1 - الأبيض</span>
+            <span class="cert-kpi-lbl">المستوى الحالي</span>
+          </div>
+          <div class="cert-kpi">
+            <span class="cert-kpi-val tabular-nums" id="pg-percent">--</span>
+            <span class="cert-kpi-lbl">نسبة الإنجاز</span>
+          </div>
+        </div>
+        <div class="cert-prog-track" aria-hidden="true">
+          <div class="cert-prog-fill" id="pg-fill"></div>
+        </div>
+        <div class="cert-belt-mini-grid" id="cert-belt-strip" aria-label="سلم المستويات السبعة الملونة"></div>
+        <div class="cert-next-hint" id="cert-next-hint"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 2. Live Interactive Certificate Preview Stage -->
+  <section class="cert-stage-card" aria-label="المعاينة المباشرة للشهادة">
+    <div class="cert-stage-head">
+      <div class="cert-stage-title">
+        <span class="material-symbols-outlined" aria-hidden="true">workspace_premium</span>
+        <h2>المعاينة المباشرة للشهادة</h2>
+      </div>
+      <span class="cert-stage-hint" id="cert-stage-status">تتحدّث تلقائياً أثناء الكتابة</span>
+    </div>
+
+    <div id="cert-empty-banner" class="cert-empty-banner" style="display:none;">
+      <span class="material-symbols-outlined" aria-hidden="true">auto_stories</span>
+      <div>
+        <strong>لم يكتمل توثيق أي مقال بعد</strong>
+        <p>ما يظهر أدناه هو معاينة تجريبية لشكل الشهادة. بمجرد إتمام قراءة مقال واحد على الأقل، سيتفعّل الحفظ والطباعة باسمك وإحصاءاتك الحقيقية.</p>
+      </div>
+    </div>
+
+    <div class="cert-frame-preview" id="cert-live-stage">
+      <img id="cert-live-img" alt="معاينة شهادة التقدير والإنجاز" />
+    </div>
+
+    <div class="cert-actions-bar">
+      <button type="button" id="gen-cert-btn" onclick="generateCertificate()" class="cert-btn-primary">
+        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+        <span>حفظ الشهادة كصورة عالية الدقة (PNG)</span>
+      </button>
+      <button type="button" id="print-cert-btn" onclick="printCertificate()" class="cert-btn-secondary">
+        <span class="material-symbols-outlined" aria-hidden="true">print</span>
+        <span>طباعة / حفظ PDF</span>
+      </button>
+    </div>
+  </section>
+
+</div>
+
+<style>
+.cert-studio-wrapper {
+  width: 100%;
+  max-width: min(960px, 100%);
+  margin: 0 auto 56px;
+  direction: rtl;
+  color: var(--text-primary);
+  font-family: inherit;
+}
+.cert-studio-wrapper br,
+.cert-controls-card br,
+.cert-stage-card br {
+  display: none !important;
+}
+
+.cert-privacy-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 11px 16px;
+  background: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.cert-privacy-banner .material-symbols-outlined {
+  font-size: 18px;
+  color: var(--brand-color);
+  flex-shrink: 0;
+}
+
+.cert-controls-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.cert-controls-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.cert-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.cert-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brand-color);
+}
+.cert-field-label .material-symbols-outlined {
+  font-size: 18px;
+}
+.cert-name-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 11px;
+  font-size: 16px;
+  font-weight: 600;
+  font-family: inherit;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cert-name-input:focus {
+  border-color: var(--brand-color);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--brand-light);
+}
+.cert-toggle-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  margin-top: 2px;
+}
+.cert-toggle-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--brand-color);
+  cursor: pointer;
+}
+
+.cert-metrics-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.cert-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cert-kpi {
+  background: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cert-kpi.accent {
+  background: var(--brand-light);
+  border-color: color-mix(in srgb, var(--brand-color) 35%, var(--border-color));
+}
+.cert-kpi-val {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--brand-color);
+  line-height: 1.25;
+}
+.cert-kpi-lbl {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.cert-prog-track {
+  height: 8px;
+  background: var(--border-color);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.cert-prog-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #b48e3c, var(--brand-color));
+  border-radius: 99px;
+  transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cert-belt-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.cbm-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 3px 5px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--box-bg);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-align: center;
+}
+.cbm-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+.cbm-num {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+.cbm-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.cbm-item.is-done {
+  background: var(--bg-card);
+  border-color: color-mix(in srgb, var(--brand-color) 35%, var(--border-color));
+}
+.cbm-item.is-current {
+  background: var(--bg-card);
+  border: 2px solid var(--brand-color);
+  color: var(--brand-color);
+}
+.cbm-item.is-locked {
+  opacity: 0.58;
+}
+.cert-next-hint {
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.45;
+}
+@media (max-width: 480px) {
+  .cert-belt-mini-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.cert-stage-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 20px 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+.cert-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cert-stage-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cert-stage-title .material-symbols-outlined {
+  font-size: 22px;
+  color: #b48e3c;
+}
+.cert-stage-title h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.cert-stage-hint {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.cert-empty-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--brand-light);
+  border: 1px solid color-mix(in srgb, var(--brand-color) 32%, var(--border-color));
+  color: var(--text-primary);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.cert-empty-banner .material-symbols-outlined {
+  font-size: 22px;
+  color: var(--brand-color);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.cert-empty-banner strong {
+  display: block;
+  color: var(--brand-color);
+  margin-bottom: 2px;
+}
+.cert-empty-banner p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.cert-frame-preview {
+  background: var(--box-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cert-frame-preview img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  aspect-ratio: 1600 / 1131;
+  background: #fcfbf7;
+}
+
+.cert-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 18px;
+}
+.cert-btn-primary,
+.cert-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease;
+}
+.cert-btn-primary {
+  background: var(--brand-color);
+  color: var(--brand-contrast);
+  border: 1px solid var(--brand-color);
+  box-shadow: var(--shadow-sm);
+}
+.cert-btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.cert-btn-primary:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.cert-btn-secondary {
+  background: var(--box-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+.cert-btn-secondary:hover {
+  border-color: var(--brand-color);
+  color: var(--brand-color);
+}
+.cert-btn-primary .material-symbols-outlined,
+.cert-btn-secondary .material-symbols-outlined {
+  font-size: 19px;
+}
+
+@media (max-width: 780px) {
+  .cert-controls-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+@media (max-width: 600px) {
+  .cert-controls-card {
+    padding: 16px;
+  }
+  .cert-stage-card {
+    padding: 16px 14px 18px;
+  }
+  .cert-frame-preview {
+    padding: 8px;
+  }
+  .cert-kpi-val {
+    font-size: 16px;
+  }
+  .cert-actions-bar {
+    flex-direction: column;
+  }
+  .cert-btn-primary,
+  .cert-btn-secondary {
+    width: 100%;
+  }
+}
+</style>
+
+<script>//<![CDATA[
+(function() {
+  var NAME_STORAGE_KEY = 'DrRasheed_Cert_Name';
+  var CACHE_TOTAL_POSTS = 0;
+  var SESSION_REF_CODE = null;
+  var renderTimer = null;
+
+  function decodeEntities(str) {
+    if (!str) return '';
+    var s = String(str);
+    if (s.indexOf('&') === -1) return s;
+    return s
+      .replace(/&#(\d+);/g, function(_, num) {
+        var code = parseInt(num, 10);
+        return isNaN(code) ? _ : String.fromCharCode(code);
+      })
+      .replace(/&#x([0-9a-f]+);/gi, function(_, hex) {
+        var code = parseInt(hex, 16);
+        return isNaN(code) ? _ : String.fromCharCode(code);
+      })
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"');
+  }
+
+  function normalizePathKey(rawUrl) {
+    if (!rawUrl) return '';
+    var s = String(rawUrl).trim();
+    try {
+      s = decodeURIComponent(s);
+    } catch (e) {}
+    s = s.replace(/^https?:\/\/[^/]+/i, '');
+    s = s.split('#')[0].split('?')[0].trim().replace(/\/+$/, '');
+    return s.toLowerCase();
+  }
+
+  function normalizeTitleKey(rawTitle) {
+    return decodeEntities(String(rawTitle || ''))
+      .replace(/[\u064b-\u065f\u0670]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function getLog() {
+    if (!window.AppStore || typeof window.AppStore.getLmsData !== 'function') return [];
+    var raw = Object.values(window.AppStore.getLmsData()).filter(function(item) {
+      return item && item.percent >= 90;
+    });
+    // Sort newest first while deduplicating so the newest/scored entry survives
+    raw.sort(function(a, b) {
+      return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
+    });
+
+    var seenPaths = Object.create(null);
+    var seenTitles = Object.create(null);
+    var unique = [];
+    for (var i = 0; i < raw.length; i++) {
+      var entry = raw[i];
+      var pKey = normalizePathKey(entry.url || '');
+      var tKey = normalizeTitleKey(entry.title || '');
+      if (pKey && seenPaths[pKey]) continue;
+      if (tKey && tKey !== 'مقال' && seenTitles[tKey]) continue;
+      if (pKey) seenPaths[pKey] = true;
+      if (tKey) seenTitles[tKey] = true;
+      unique.push(entry);
+    }
+    return unique;
+  }
+
+  function toStandardNum(str) {
+    if (!str) return '';
+    return String(str).replace(/[\u0660-\u0669]/g, function(d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+  }
+
+  function formatFullDate(ts) {
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '--';
+    var dd = String(d.getDate());
+    var mm = String(d.getMonth() + 1);
+    if (dd.length < 2) dd = '0' + dd;
+    if (mm.length < 2) mm = '0' + mm;
+    return toStandardNum(dd + '/' + mm + '/' + d.getFullYear());
+  }
+
+  function formatShortDate(ts) {
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    var dd = String(d.getDate());
+    var mm = String(d.getMonth() + 1);
+    if (dd.length < 2) dd = '0' + dd;
+    if (mm.length < 2) mm = '0' + mm;
+    return toStandardNum(dd + '/' + mm + '/' + String(d.getFullYear()).substr(-2));
+  }
+
+  function formatArabicDays(days) {
+    var n = Math.max(1, parseInt(days, 10) || 1);
+    if (n === 1) return 'يوم واحد';
+    if (n === 2) return 'يومان';
+    if (n <= 10) return n + ' أيام';
+    return n + ' يوما';
+  }
+
+  function trimToWidth(ctx, text, maxW) {
+    var s = decodeEntities(String(text || '--'));
+    if (ctx.measureText(s).width <= maxW) return s;
+    while (s.length > 3 && ctx.measureText(s + '...').width > maxW) {
+      s = s.slice(0, -1);
+    }
+    return s + '...';
+  }
+
+  function getRefId() {
+    if (!SESSION_REF_CODE) {
+      var d = new Date();
+      SESSION_REF_CODE = 'REC-' + (1000 + Math.floor(Math.random() * 9000)) + '-' + d.getFullYear();
+    }
+    return SESSION_REF_CODE;
+  }
+
+  function buildSampleEntries() {
+    var samples = [
+      { title: 'الرسالة العلمية في مناهج البحث', date: '2026-11-02T10:00:00Z', quizScore: '5/5' },
+      { title: 'مدخل إلى علم اللسانيات القرآنية', date: '2026-11-05T14:20:00Z', quizScore: '' },
+      { title: 'دلالة السياق في البناء التركيبي', date: '2026-11-09T09:10:00Z', quizScore: '4/5' },
+      { title: 'قواعد الاستنباط الموضوعي للسور', date: '2026-11-14T16:40:00Z', quizScore: '' },
+      { title: 'نظرية النظم وإعادة قراءة التراث', date: '2026-11-19T11:30:00Z', quizScore: '' },
+      { title: 'الوحدة البنائية في سورة البقرة', date: '2026-11-24T18:15:00Z', quizScore: '5/5' },
+      { title: 'مفهوم الترادف والفروق الدلالية', date: '2026-12-01T12:00:00Z', quizScore: '' },
+      { title: 'الحجاج اللغوي في الحوار القرآني', date: '2026-12-06T15:50:00Z', quizScore: '' },
+      { title: 'فقه الزكاة في ضوء السياق القرآني', date: '2026-12-12T10:30:00Z', quizScore: '5/5' },
+      { title: 'دلالات التقديم والتأخير في القصص', date: '2026-12-18T19:00:00Z', quizScore: '' },
+      { title: 'التناسب الموضوعي بين الفواتح والخواتيم', date: '2026-12-22T08:45:00Z', quizScore: '' },
+      { title: 'جدلية الحقيقة والمجاز في التفسير', date: '2026-12-24T20:10:00Z', quizScore: '5/5' },
+      { title: 'فقه الحج ومقاصده في النص القرآني', date: '2026-12-26T17:20:00Z', quizScore: '' },
+      { title: 'لماذا قدم نبي الله لوط بناته', date: '2026-12-27T11:00:00Z', quizScore: '' }
+    ];
+    return samples;
+  }
+
+  function computeJourneyStats(entries, totalCountOverride) {
+    var chrono = entries.slice().sort(function(a, b) {
+      return new Date(a.date || 0).getTime() - new Date(b.date || 0).getTime();
+    });
+
+    var validTs = [];
+    chrono.forEach(function(item) {
+      if (item && item.date) {
+        var t = new Date(item.date).getTime();
+        if (!isNaN(t) && t > 0) validTs.push(t);
+      }
+    });
+
+    var nowTs = Date.now();
+    var firstTs = validTs.length > 0 ? validTs[0] : nowTs;
+    var lastTs = validTs.length > 0 ? validTs[validTs.length - 1] : nowTs;
+
+    var d1 = new Date(firstTs);
+    var d2 = new Date(lastTs);
+    var day1 = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate()).getTime();
+    var day2 = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()).getTime();
+    var spanDays = Math.max(1, Math.round(Math.abs(day2 - day1) / 86400000) + 1);
+
+    var prepared = chrono.map(function(item, idx) {
+      var scoreText = '-';
+      if (item.quizScore) scoreText = String(item.quizScore);
+      var ts = item.date ? new Date(item.date).getTime() : 0;
+      return {
+        seq: idx + 1,
+        title: decodeEntities(item.title || 'مقال'),
+        scoreText: scoreText,
+        dateStr: (!isNaN(ts) && ts > 0) ? formatShortDate(ts) : ''
+      };
+    });
+
+    var displayCount = (typeof totalCountOverride === 'number' && totalCountOverride > 0)
+      ? totalCountOverride
+      : prepared.length;
+
+    return {
+      firstDateStr: formatFullDate(firstTs),
+      lastDateStr: formatFullDate(lastTs),
+      spanDays: spanDays,
+      spanLabel: formatArabicDays(spanDays),
+      displayCount: displayCount,
+      chronoItems: prepared
+    };
+  }
+
+  function buildTimelineSlices(chronoItems, displayCount) {
+    var N = chronoItems.length;
+    var out = [];
+    if (N <= 11) {
+      for (var i = 0; i < N; i++) {
+        out.push({ type: 'item', item: chronoItems[i], seq: chronoItems[i].seq });
+      }
+      return out;
+    }
+
+    // First 4 articles (start of journey)
+    for (var a = 0; a < 4; a++) {
+      out.push({ type: 'item', item: chronoItems[a], seq: a + 1 });
+    }
+
+    // Gap 1
+    var midStart = Math.floor((N - 2) / 2);
+    var totalNum = Math.max(displayCount, N);
+    var scaleMid = N === totalNum ? midStart : Math.round((midStart / N) * totalNum);
+    var gap1Skipped = Math.max(1, scaleMid - 4);
+    out.push({ type: 'gap', skipped: gap1Skipped });
+
+    // Middle 2 articles
+    out.push({ type: 'item', item: chronoItems[midStart], seq: scaleMid + 1 });
+    out.push({ type: 'item', item: chronoItems[midStart + 1], seq: scaleMid + 2 });
+
+    // Gap 2
+    var tailStartSeq = totalNum - 3;
+    var gap2Skipped = Math.max(1, (tailStartSeq - 1) - (scaleMid + 2));
+    out.push({ type: 'gap', skipped: gap2Skipped });
+
+    // Last 4 articles (most recent)
+    for (var b = N - 4; b < N; b++) {
+      var realSeq = totalNum - (N - 1 - b);
+      out.push({ type: 'item', item: chronoItems[b], seq: realSeq });
+    }
+    return out;
+  }
+
+  function drawCornerOrnament(ctx, x, y, sx, sy) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sx, sy);
+    ctx.strokeStyle = '#b48e3c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 38);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(38, 0);
+    ctx.stroke();
+
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(8, 24);
+    ctx.lineTo(8, 8);
+    ctx.lineTo(24, 8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#b48e3c';
+    ctx.beginPath();
+    ctx.moveTo(8, 3);
+    ctx.lineTo(13, 8);
+    ctx.lineTo(8, 13);
+    ctx.lineTo(3, 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawArchivalWatermark(ctx, cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(11, 59, 49, 0.035)';
+    ctx.lineWidth = 1.4;
+    for (var k = 0; k < 2; k++) {
+      ctx.save();
+      ctx.rotate((k * Math.PI) / 4);
+      ctx.strokeRect(-170, -170, 340, 340);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 240, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 128, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawEditorialCrest(ctx, cx, cy, fontUi) {
+    ctx.save();
+    // Clean geometric 8-point crest (editorial emblem, not a bureaucratic stamp)
+    ctx.strokeStyle = '#b48e3c';
+    ctx.lineWidth = 1.8;
+    for (var k = 0; k < 2; k++) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((k * Math.PI) / 4);
+      ctx.fillStyle = k === 0 ? 'rgba(180, 142, 60, 0.14)' : 'rgba(11, 59, 49, 0.08)';
+      ctx.fillRect(-34, -34, 68, 68);
+      ctx.strokeRect(-34, -34, 68, 68);
+      ctx.restore();
+    }
+    ctx.fillStyle = '#0b3b31';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 31, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#e5c158';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8e6a8';
+    ctx.font = '700 11.5px ' + fontUi;
+    ctx.fillText('توثيق', cx, cy - 3);
+
+    ctx.direction = 'ltr';
+    ctx.fillStyle = '#d4af37';
+    ctx.font = '700 10.5px ' + fontUi;
+    ctx.fillText(String(new Date().getFullYear()), cx, cy + 14);
+    ctx.restore();
+  }
+
+  function drawTaperedRule(ctx, cx, y, halfW, color) {
+    var grad = ctx.createLinearGradient(cx - halfW, y, cx + halfW, y);
+    grad.addColorStop(0, 'rgba(180, 142, 60, 0)');
+    grad.addColorStop(0.2, color || '#b48e3c');
+    grad.addColorStop(0.5, '#d6b45a');
+    grad.addColorStop(0.8, color || '#b48e3c');
+    grad.addColorStop(1, 'rgba(180, 142, 60, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(cx - halfW, y, halfW * 2, 2);
+  }
+
+  function drawRoundBox(ctx, x, y, w, h, r, fill, stroke, lineW) {
+    ctx.save();
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, r);
+    } else {
+      ctx.rect(x, y, w, h);
+    }
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineW || 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  var HI_RES = false;
+  function drawAchievementCard(opts) {
+    var W = 1600;
+    var H = 1131;
+    var SCALE = HI_RES ? 2 : 1;
+    var canvas = document.createElement('canvas');
+    canvas.width = W * SCALE;
+    canvas.height = H * SCALE;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+
+    var fontUi = "'IBM Plex Sans Arabic', 'Tahoma', sans-serif";
+    var showSidebar = Boolean(opts.showLog);
+    var sideW = showSidebar ? 445 : 0;
+    var mainW = W - sideW;
+    var cx = mainW / 2;
+
+    // 1. Warm Archival Paper Field
+    var paperGrad = ctx.createRadialGradient(cx, H / 2, 120, cx, H / 2, mainW * 0.78);
+    paperGrad.addColorStop(0, '#fffefb');
+    paperGrad.addColorStop(0.75, '#fcfaf3');
+    paperGrad.addColorStop(1, '#f4efe2');
+    ctx.fillStyle = paperGrad;
+    ctx.fillRect(0, 0, mainW, H);
+
+    // 2. Crisp Double Archival Frame
+    ctx.strokeStyle = '#0b3b31';
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(32, 32, mainW - 64, H - 64);
+
+    ctx.strokeStyle = 'rgba(180, 142, 60, 0.72)';
+    ctx.lineWidth = 1.3;
+    ctx.strokeRect(44, 44, mainW - 88, H - 88);
+
+    drawCornerOrnament(ctx, 56, 56, 1, 1);
+    drawCornerOrnament(ctx, mainW - 56, 56, -1, 1);
+    drawCornerOrnament(ctx, 56, H - 56, 1, -1);
+    drawCornerOrnament(ctx, mainW - 56, H - 56, -1, -1);
+
+    drawArchivalWatermark(ctx, cx, 540);
+
+    // 3. Platform Identity Header (Honest Academic Website Branding)
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '600 17px ' + fontUi;
+    ctx.fillText('بسم الله الرحمن الرحيم', cx, 106);
+
+    ctx.fillStyle = '#0b3b31';
+    ctx.font = '700 24px ' + fontUi;
+    ctx.fillText('موسوعة الأستاذ الدكتور رشيد الجراح', cx, 152);
+
+    ctx.fillStyle = '#8b6b23';
+    ctx.font = '600 14.5px ' + fontUi;
+    ctx.fillText('أبحاث لسانية وتدبر في النص القرآني', cx, 182);
+
+    // 4. Document Title (Clean, Honest, Dignified)
+    ctx.fillStyle = '#0b3b31';
+    ctx.font = '700 50px ' + fontUi;
+    ctx.fillText('وثيقة متابعة وإنجاز', cx, 266);
+
+    drawTaperedRule(ctx, cx, 296, 230, '#b48e3c');
+
+    // 5. Reader Focal Name
+    ctx.fillStyle = '#4b5563';
+    ctx.font = '600 20px ' + fontUi;
+    ctx.fillText('توثق هذه البطاقة ما أنجزه القارئ الكريم', cx, 358);
+
+    ctx.fillStyle = '#111827';
+    ctx.font = '700 52px ' + fontUi;
+    var dispName = trimToWidth(ctx, opts.name || 'اسم القارئ', mainW - 220);
+    ctx.fillText(dispName, cx, 434);
+
+    var nameRuleHalf = Math.min(Math.max(ctx.measureText(dispName).width * 0.62, 165), (mainW - 240) / 2);
+    drawTaperedRule(ctx, cx, 456, nameRuleHalf, '#b48e3c');
+
+    // 6. Achievement & Time Period Narrative
+    ctx.fillStyle = '#374151';
+    ctx.font = '600 22px ' + fontUi;
+    ctx.fillText('بإتمام مطالعة (' + opts.count + ') مقالا وبحثا من مواد الموسوعة', cx, 514);
+
+    ctx.fillStyle = '#0b3b31';
+    ctx.font = '700 18px ' + fontUi;
+    var periodLine = opts.spanDays <= 1
+      ? ('خلال يوم واحد من المتابعة بتاريخ ' + opts.firstDateStr)
+      : ('أمضى خلالها (' + opts.spanLabel + ') في القراءة والمتابعة - من ' + opts.firstDateStr + ' إلى ' + opts.lastDateStr);
+    ctx.fillText(periodLine, cx, 552);
+
+    // 7. Modern Editorial Dossier Panel (3 Metrics + Progress Track + 7-Belt Color Ladder)
+    var boxW = Math.min(736, mainW - 140);
+    var boxX = cx - boxW / 2;
+    var boxY = 574;
+    var boxH = 232;
+    drawRoundBox(ctx, boxX, boxY, boxW, boxH, 16, '#f6f2e7', 'rgba(180, 142, 60, 0.50)', 1.4);
+
+    var cols = [
+      { label: 'مدة المتابعة', val: opts.spanLabel, beltHex: '' },
+      { label: 'المستوى الحالي', val: opts.levelAr, beltHex: opts.beltHex, beltAccent: opts.beltAccentHex },
+      { label: 'المقالات المكتملة', val: String(opts.count), beltHex: '' }
+    ];
+    var colW = boxW / 3;
+    cols.forEach(function(col, idx) {
+      var colCx = boxX + colW * idx + colW / 2;
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '600 13.5px ' + fontUi;
+      ctx.fillText(col.label, colCx, boxY + 30);
+
+      ctx.fillStyle = '#0b3b31';
+      ctx.font = '700 22px ' + fontUi;
+      ctx.fillText(decodeEntities(col.val), colCx, boxY + 64);
+
+      if (col.beltHex) {
+        drawRoundBox(ctx, colCx - 44, boxY + 74, 88, 7, 3.5, col.beltHex, col.beltAccent || 'rgba(0,0,0,0.2)', 1);
+      }
+
+      if (idx > 0) {
+        ctx.fillStyle = 'rgba(180, 142, 60, 0.28)';
+        ctx.fillRect(boxX + colW * idx, boxY + 18, 1, 70);
+      }
+    });
+
+    // Sleek Progress Bar Inside Panel
+    var barPad = 32;
+    var barX = boxX + barPad;
+    var barW = boxW - barPad * 2;
+    var barY = boxY + 118;
+
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#4b5563';
+    ctx.font = '600 13px ' + fontUi;
+    ctx.fillText('التقدم العام في الموسوعة', barX + barW, barY - 9);
+
+    ctx.direction = 'ltr';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0b3b31';
+    ctx.font = '700 13.5px ' + fontUi;
+    ctx.fillText(opts.pctStr, barX, barY - 9);
+
+    drawRoundBox(ctx, barX, barY, barW, 9, 4.5, '#e5dfd0', null, 0);
+    var fillRatio = Math.max(0.03, Math.min(1, opts.pctNum / 100));
+    var fillW = Math.round(barW * fillRatio);
+    var barGrad = ctx.createLinearGradient(barX, barY, barX + fillW, barY);
+    barGrad.addColorStop(0, '#0b3b31');
+    barGrad.addColorStop(1, '#b48e3c');
+    drawRoundBox(ctx, barX, barY, fillW, 9, 4.5, barGrad, null, 0);
+
+    // 7-Belt Color Squares Strip Inside Panel (Right-to-Left: 1 White -> 7 Black)
+    var tiers = Array.isArray(opts.tiers) ? opts.tiers : [];
+    if (tiers.length === 7) {
+      var beltGap = 8;
+      var sqW = (barW - beltGap * 6) / 7;
+      var sqY = boxY + 142;
+      var sqH = 72;
+
+      for (var t = 0; t < tiers.length; t++) {
+        var tier = tiers[t];
+        // Right-to-left placement: Level 1 on the right, Level 7 on the left
+        var sqX = barX + barW - sqW - t * (sqW + beltGap);
+        var isCur = tier.state === 'current';
+        var isDone = tier.state === 'done';
+
+        ctx.save();
+        if (!isDone && !isCur) ctx.globalAlpha = 0.45;
+        drawRoundBox(
+          ctx,
+          sqX,
+          sqY,
+          sqW,
+          sqH,
+          9,
+          isCur ? '#ffffff' : '#fbf8ef',
+          isCur ? '#0b3b31' : (isDone ? 'rgba(11, 59, 49, 0.35)' : 'rgba(0,0,0,0.12)'),
+          isCur ? 2 : 1
+        );
+
+        // Top belt color strip
+        drawRoundBox(
+          ctx,
+          sqX + 4,
+          sqY + 4,
+          sqW - 8,
+          8,
+          4,
+          tier.hex,
+          tier.level === 7 ? '#d4af37' : 'rgba(0,0,0,0.12)',
+          tier.level === 7 ? 1.2 : 0.8
+        );
+
+        var sqMid = sqX + sqW / 2;
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isCur ? '#0b3b31' : '#1f2937';
+        ctx.font = '700 12.5px ' + fontUi;
+        ctx.fillText(tier.level + ' ' + tier.name, sqMid, sqY + 34);
+
+        ctx.direction = 'ltr';
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '600 10.5px ' + fontUi;
+        ctx.fillText(tier.minCount + '-' + tier.maxCount, sqMid, sqY + 54);
+        ctx.restore();
+      }
+    }
+
+    // Optional Distinction Badge
+    if (opts.hasDistinction) {
+      var bx = cx;
+      var by = 834;
+      drawRoundBox(ctx, bx - 108, by - 17, 216, 34, 17, '#8b1e24', '#e5c158', 1.4);
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 14.5px ' + fontUi;
+      ctx.fillText('بتقدير علمي ممتاز', bx, by + 5);
+    }
+
+    // 8. Clean 3-Column Footer (Zero ambiguous punctuation or RTL/LTR collisions)
+    var footerY = 946;
+
+    // Divider line above footer
+    drawTaperedRule(ctx, cx, footerY - 82, Math.min(340, mainW * 0.34), 'rgba(180, 142, 60, 0.45)');
+
+    // Right Column: Editorial Emblem
+    drawEditorialCrest(ctx, mainW - 175, footerY - 6, fontUi);
+
+    // Center Column: Platform Attribution
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '600 14px ' + fontUi;
+    ctx.fillText('سجل موثق من', cx, footerY - 34);
+
+    ctx.fillStyle = '#0b3b31';
+    ctx.font = '700 22px ' + fontUi;
+    ctx.fillText('الموقع الرسمي للأستاذ الدكتور رشيد الجراح', cx, footerY + 2);
+
+    ctx.direction = 'ltr';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#8b6b23';
+    ctx.font = '600 13.5px ' + fontUi;
+    ctx.fillText('dr-rasheed.blogspot.com', cx, footerY + 30);
+
+    // Left Column: Issue Date & Reference (Explicitly separated directions)
+    var leftColCx = 185;
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '600 13px ' + fontUi;
+    ctx.fillText('تاريخ الإصدار', leftColCx, footerY - 28);
+
+    ctx.direction = 'ltr';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#111827';
+    ctx.font = '700 15.5px ' + fontUi;
+    ctx.fillText(opts.today, leftColCx, footerY - 4);
+
+    ctx.direction = 'rtl';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6b7280';
+    ctx.font = '600 12px ' + fontUi;
+    ctx.fillText('الرمز المرجعي', leftColCx, footerY + 22);
+
+    ctx.direction = 'ltr';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#4b5563';
+    ctx.font = '600 12.5px ' + fontUi;
+    ctx.fillText(opts.refId, leftColCx, footerY + 42);
+
+    // 9. Emerald Sidebar: Chronological Journey Timeline (Start -> Middle -> Latest)
+    if (showSidebar) {
+      var sideGrad = ctx.createLinearGradient(mainW, 0, mainW, H);
+      sideGrad.addColorStop(0, '#072c24');
+      sideGrad.addColorStop(1, '#0d4438');
+      ctx.fillStyle = sideGrad;
+      ctx.fillRect(mainW, 0, sideW, H);
+
+      ctx.fillStyle = '#b48e3c';
+      ctx.fillRect(mainW, 0, 5, H);
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.22)';
+      ctx.fillRect(mainW + 10, 0, 1, H);
+
+      var sbCenter = mainW + sideW / 2;
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+
+      ctx.fillStyle = '#d4af37';
+      ctx.font = '700 13px ' + fontUi;
+      ctx.fillText('التسلسل الزمني للمطالعة', sbCenter, 60);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 25px ' + fontUi;
+      ctx.fillText('سجل رحلة القارئ', sbCenter, 96);
+
+      drawTaperedRule(ctx, sbCenter, 118, 155, '#b48e3c');
+
+      var slices = buildTimelineSlices(opts.chronoItems, opts.count);
+      var rowY = 160;
+
+      slices.forEach(function(slot) {
+        if (slot.type === 'gap') {
+          // Draw crisp vector dots + skipped count so no Unicode bullet entity ever breaks
+          var gapMidY = rowY - 2;
+          var dotXs = [sbCenter - 18, sbCenter, sbCenter + 18];
+          ctx.fillStyle = '#d4af37';
+          dotXs.forEach(function(dx) {
+            ctx.beginPath();
+            ctx.arc(dx, gapMidY - 7, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          ctx.direction = 'rtl';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(229, 193, 88, 0.85)';
+          ctx.font = '600 12px ' + fontUi;
+          ctx.fillText(slot.skipped + ' مقالات خلال هذه الفترة', sbCenter, gapMidY + 13);
+
+          rowY += 36;
+          return;
+        }
+
+        var item = slot.item;
+        // Sequence Pill
+        var pillX = mainW + sideW - 48;
+        ctx.fillStyle = 'rgba(212, 175, 55, 0.16)';
+        ctx.beginPath();
+        ctx.arc(pillX, rowY - 5, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e5c158';
+        ctx.font = '700 11.5px ' + fontUi;
+        ctx.fillText(String(slot.seq), pillX, rowY - 1);
+
+        // Article Title
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f3f4f6';
+        ctx.font = '600 14.5px ' + fontUi;
+        var label = trimToWidth(ctx, item.title || 'مقال', 250);
+        ctx.fillText(label, mainW + sideW - 70, rowY);
+
+        // Date on left
+        ctx.direction = 'ltr';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#9ca3af';
+        ctx.font = '600 12px ' + fontUi;
+        ctx.fillText(item.dateStr || '', mainW + 30, rowY);
+
+        // Subtle divider
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(mainW + 28, rowY + 19, sideW - 56, 1);
+        rowY += 53;
+      });
+
+      // Sidebar Footer Summary Well (Dates + Span + Total)
+      drawRoundBox(ctx, mainW + 26, H - 230, sideW - 52, 188, 14, 'rgba(0, 0, 0, 0.25)', 'rgba(212, 175, 55, 0.28)', 1);
+
+      var summaryRows = [
+        { label: 'تاريخ البداية', val: opts.firstDateStr, isLtr: true },
+        { label: 'آخر قراءة', val: opts.lastDateStr, isLtr: true },
+        { label: 'المدة الزمنية', val: opts.spanLabel, isLtr: false },
+        { label: 'المقالات المنجزة', val: String(opts.count) + ' (' + opts.pctStr + ')', isLtr: true }
+      ];
+      summaryRows.forEach(function(r, i) {
+        var ry = (H - 190) + i * 40;
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 14px ' + fontUi;
+        ctx.fillText(r.label, mainW + sideW - 46, ry);
+
+        ctx.direction = r.isLtr ? 'ltr' : 'rtl';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f3d36b';
+        ctx.font = '700 14.5px ' + fontUi;
+        ctx.fillText(r.val, mainW + 46, ry);
+      });
+    }
+
+    // 10. Sample Watermark if zero completed articles
+    if (opts.isSample) {
+      ctx.save();
+      ctx.translate(cx, H / 2);
+      ctx.rotate(-0.22);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(139, 30, 36, 0.10)';
+      ctx.font = '700 82px ' + fontUi;
+      ctx.fillText('نموذج معاينة', 0, 20);
+      ctx.restore();
+    }
+
+    return HI_RES ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.9);
+  }
+
+  function buildCardDataUrl() {
+    var input = document.getElementById('user-name-input');
+    var name = input ? input.value.trim() : '';
+    var showLogEl = document.getElementById('opt-show-log');
+    var showLog = showLogEl ? Boolean(showLogEl.checked) : true;
+
+    var list = getLog();
+    var isSample = list.length === 0;
+
+    var totalPosts = CACHE_TOTAL_POSTS > 0
+      ? CACHE_TOTAL_POSTS
+      : (window.BlogIndex ? window.BlogIndex.getTotalCount() : 0);
+    var effectiveTotal = totalPosts > 0 ? totalPosts : Math.max(list.length, 300);
+
+    var count = isSample ? 95 : list.length;
+    var levelInfo = window.getReadingLevelInfo
+      ? window.getReadingLevelInfo(count, effectiveTotal)
+      : {
+          ar: 'المستوى 3 - البرتقالي',
+          hex: '#f97316',
+          accentHex: '#c2410c',
+          tiers: []
+        };
+
+    var journey = isSample
+      ? computeJourneyStats(buildSampleEntries(), 95)
+      : computeJourneyStats(list, list.length);
+
+    var today = formatFullDate(Date.now());
+    var refId = getRefId();
+
+    var quizSum = 0;
+    var quizCount = 0;
+    if (!isSample) {
+      list.forEach(function(item) {
+        if (item.quizScore) {
+          var parts = String(item.quizScore).split('/');
+          if (parts.length === 2) {
+            var s = parseInt(parts[0], 10);
+            var t = parseInt(parts[1], 10);
+            if (!isNaN(s) && !isNaN(t) && t > 0) {
+              quizSum += s / t;
+              quizCount++;
+            }
+          }
+        }
+      });
+    }
+
+    var pctNum = isSample
+      ? 32
+      : Math.min(Math.round((list.length / Math.max(effectiveTotal, 1)) * 100), 100);
+
+    return {
+      isSample: isSample,
+      dataUrl: drawAchievementCard({
+        name: name || 'الاسم الكريم',
+        count: count,
+        pctNum: pctNum,
+        pctStr: pctNum + '%',
+        levelAr: levelInfo.ar,
+        beltHex: levelInfo.hex,
+        beltAccentHex: levelInfo.accentHex,
+        tiers: levelInfo.tiers || [],
+        today: today,
+        refId: refId,
+        showLog: showLog,
+        isSample: isSample,
+        hasDistinction: !isSample && quizCount > 0 && (quizSum / quizCount) >= 0.8,
+        firstDateStr: journey.firstDateStr,
+        lastDateStr: journey.lastDateStr,
+        spanDays: journey.spanDays,
+        spanLabel: journey.spanLabel,
+        chronoItems: journey.chronoItems
+      })
+    };
+  }
+
+  function renderLivePreview() {
+    var img = document.getElementById('cert-live-img');
+    if (!img) return;
+    var built = buildCardDataUrl();
+    img.src = built.dataUrl;
+
+    var emptyBanner = document.getElementById('cert-empty-banner');
+    if (emptyBanner) emptyBanner.style.display = built.isSample ? 'flex' : 'none';
+
+    var dlBtn = document.getElementById('gen-cert-btn');
+    var prBtn = document.getElementById('print-cert-btn');
+    if (dlBtn) dlBtn.disabled = built.isSample;
+    if (prBtn) prBtn.disabled = built.isSample;
+  }
+
+  function updateProgressUI(liveTotal) {
+    if (typeof liveTotal === 'number' && liveTotal > 0) {
+      CACHE_TOTAL_POSTS = liveTotal;
+    }
+    var list = getLog();
+    var count = list.length;
+    var total = CACHE_TOTAL_POSTS > 0
+      ? CACHE_TOTAL_POSTS
+      : (window.BlogIndex ? window.BlogIndex.getTotalCount() : 0);
+
+    var pgTotal = document.getElementById('pg-total');
+    var pgLevel = document.getElementById('pg-level');
+    var pgPercent = document.getElementById('pg-percent');
+    var pgFill = document.getElementById('pg-fill');
+    var stripEl = document.getElementById('cert-belt-strip');
+    var hintEl = document.getElementById('cert-next-hint');
+
+    if (pgTotal) pgTotal.innerText = String(count);
+
+    var info = window.getReadingLevelInfo
+      ? window.getReadingLevelInfo(count, total > 0 ? total : undefined)
+      : {
+          level: 1,
+          ar: 'المستوى 1 - الأبيض',
+          nextAr: 'المستوى 2 - الأصفر',
+          remaining: 43,
+          isTopLevel: false,
+          allCompleted: false,
+          hex: '#e2e8f0',
+          tiers: []
+        };
+
+    if (pgLevel) pgLevel.innerText = info.ar;
+
+    var pct = total > 0 ? Math.min((count / total) * 100, 100) : 0;
+    var pctStr = pct.toFixed(1);
+    if (pgPercent) pgPercent.innerText = total > 0 ? (pctStr + '%') : '--';
+    if (pgFill) {
+      pgFill.style.width = pctStr + '%';
+      if (info.level > 1 && info.hex) pgFill.style.background = info.hex;
+    }
+
+    if (stripEl && Array.isArray(info.tiers)) {
+      var html = '';
+      for (var i = 0; i < info.tiers.length; i++) {
+        var tr = info.tiers[i];
+        var cls = tr.state === 'done' ? 'is-done' : (tr.state === 'current' ? 'is-current' : 'is-locked');
+        var goldTrim = tr.level === 7 ? 'border-bottom:2px solid #d4af37;' : '';
+        html += '<div class="cbm-item ' + cls + '" title="' + tr.ar + ' (' + tr.minCount + ' - ' + tr.maxCount + ')">' +
+          '<span class="cbm-bar" style="background:' + tr.hex + ';' + goldTrim + '"></span>' +
+          '<span class="cbm-num">' + tr.level + '</span>' +
+          '<span class="cbm-name">' + tr.name + '</span>' +
+        '</div>';
+      }
+      stripEl.innerHTML = html;
+    }
+
+    if (hintEl) {
+      if (info.allCompleted) {
+        hintEl.innerText = 'أتممت جميع المقالات وبلغت المستوى 7 - الأسود.';
+      } else if (info.isTopLevel) {
+        hintEl.innerText = 'بلغت أعلى مستوى (' + info.ar + ')، تبقى لك ' + info.remaining + ' مقال لإتمام 100%.';
+      } else {
+        hintEl.innerText = 'تبقى لك ' + info.remaining + ' مقال للانتقال إلى ' + info.nextAr;
+      }
+    }
+
+    renderLivePreview();
+  }
+
+  function schedulePreviewRender() {
+    if (renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(renderLivePreview, 120);
+  }
+
+  function initPage() {
+    var input = document.getElementById('user-name-input');
+    var showLogEl = document.getElementById('opt-show-log');
+
+    try {
+      var savedName = localStorage.getItem(NAME_STORAGE_KEY);
+      if (savedName && input && !input.value) {
+        input.value = savedName;
+      }
+    } catch (e) {}
+
+    if (input) {
+      input.addEventListener('input', function() {
+        try { localStorage.setItem(NAME_STORAGE_KEY, input.value.trim()); } catch (e) {}
+        schedulePreviewRender();
+      });
+    }
+    if (showLogEl) {
+      showLogEl.addEventListener('change', renderLivePreview);
+    }
+
+    updateProgressUI(0);
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(renderLivePreview);
+    }
+
+    if (!window.__PREVIEW_MODE__ && window.BlogIndex) {
+      window.BlogIndex.getTotalCountAsync(false).then(function(liveTotal) {
+        if (liveTotal > 0) updateProgressUI(liveTotal);
+      });
+    }
+  }
+
+  window.generateCertificate = async function() {
+    var input = document.getElementById('user-name-input');
+    var name = input ? input.value.trim() : '';
+    if (!name) {
+      if (window.showToast) window.showToast('يرجى كتابة اسمك في الخانة المخصصة أولا.');
+      if (input) input.focus();
+      return;
+    }
+
+    var list = getLog();
+    if (list.length === 0) {
+      if (window.showToast) window.showToast('يجب إتمام قراءة مقال واحد على الأقل لحفظ الوثيقة.');
+      return;
+    }
+
+    var btn = document.getElementById('gen-cert-btn');
+    var oldHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.innerHTML = '<span class="material-symbols-outlined ms-spin" style="font-size:19px;">progress_activity</span> جاري تجهيز الصورة...';
+      btn.disabled = true;
+    }
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      HI_RES = true;
+    var built; try { built = buildCardDataUrl(); } finally { HI_RES = false; }
+      var img = document.getElementById('cert-live-img');
+      if (img) img.src = built.dataUrl;
+
+      var a = document.createElement('a');
+      a.href = built.dataUrl;
+      a.download = 'Reading-Achievement.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      if (window.showToast) window.showToast('تم حفظ وثيقة الإنجاز بنجاح.');
+    } catch (err) {
+      if (window.showToast) window.showToast('تعذر حفظ الصورة، يمكنك تجربة زر الطباعة PDF.');
+    } finally {
+      if (btn) {
+        btn.innerHTML = oldHtml;
+        btn.disabled = false;
+      }
+    }
+  };
+
+  window.printCertificate = async function() {
+    var input = document.getElementById('user-name-input');
+    var name = input ? input.value.trim() : '';
+    if (!name) {
+      if (window.showToast) window.showToast('يرجى كتابة اسمك في الخانة المخصصة أولا.');
+      if (input) input.focus();
+      return;
+    }
+    var list = getLog();
+    if (list.length === 0) {
+      if (window.showToast) window.showToast('يجب إتمام قراءة مقال واحد على الأقل للطباعة.');
+      return;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+    HI_RES = true;
+    var built; try { built = buildCardDataUrl(); } finally { HI_RES = false; }
+
+    var frame = document.getElementById('cert-print-frame');
+    if (frame) frame.remove();
+    frame = document.createElement('iframe');
+    frame.id = 'cert-print-frame';
+    frame.style.position = 'fixed';
+    frame.style.right = '0';
+    frame.style.bottom = '0';
+    frame.style.width = '0';
+    frame.style.height = '0';
+    frame.style.border = '0';
+    document.body.appendChild(frame);
+
+    var doc = frame.contentWindow.document;
+    doc.open();
+    doc.write(
+      '<!DOCTYPE html><html><head><title>وثيقة متابعة وإنجاز</title>' +
+      '<style>@page{size:A4 landscape;margin:0;}html,body{margin:0;padding:0;background:#fff;display:flex;align-items:center;justify-content:center;height:100vh;}img{max-width:100%;max-height:100vh;display:block;}</style>' +
+      '</head><body><img src="' + built.dataUrl + '" onload="window.focus();window.print();" /></body></html>'
+    );
+    doc.close();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPage);
+  } else {
+    initPage();
+  }
+})();
+//]]></script>

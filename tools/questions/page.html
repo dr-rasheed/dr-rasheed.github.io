@@ -1,0 +1,166 @@
+<style>
+.bq{max-width:900px;margin:0 auto 48px;color:var(--text-primary)}
+.bq section{margin:0 0 36px}
+.bq h2{font-size:20px;font-weight:800;margin:0 0 4px;line-height:1.5;border:0;padding:0}
+.bq [hidden]{display:none!important}
+.bq .n{margin:0;font-size:14px;line-height:1.8;color:var(--text-secondary)}
+.bq-box{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:18px;margin-bottom:28px}
+.bq-box label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
+.bq-box form{display:flex;gap:8px;margin:0 0 14px}
+.bq-box input,.bq-box select{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-card);color:var(--text-primary);font:inherit;font-size:16px;margin:0;min-width:0}
+.bq-low{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.bq-btn{min-height:44px;padding:0 18px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-card);color:var(--text-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bq-low .bq-btn{height:48px}
+.bq-main{background:var(--brand-color);border-color:var(--brand-color);color:var(--brand-contrast)}
+.bq-list{list-style:none;margin:12px 0 0;padding:0}
+.bq-list>li{margin:0;padding:0;border-bottom:1px solid var(--border-color)}
+.bq-list>li::before{content:none}
+.bq-q{display:flex;align-items:flex-start;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:14px 4px;border:0;background:none;color:var(--text-primary);font:inherit;text-align:start;cursor:pointer}
+.bq-q>span{flex:1;min-width:0}
+.bq-q b{display:block;font-size:17px;font-weight:700;line-height:1.8}
+.bq-q small{display:block;font-size:13px;line-height:1.7;color:var(--text-secondary);margin-top:2px}
+.bq-q::after{content:"";flex:none;width:9px;height:9px;margin:11px 4px 0;border:solid var(--text-secondary);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bq-q[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:15px}
+.bq-q:hover b,.bq-q[aria-expanded=true] b{color:var(--brand-color)}
+.bq-a{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:18px;margin:0 0 18px}
+.bq-t{font-size:17px;line-height:2;overflow-wrap:anywhere}
+.bq-t>:first-child{margin-top:0}.bq-t>:last-child{margin-bottom:0}
+.bq-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bq-acts a{display:inline-flex;align-items:center;text-decoration:none}
+.bq :focus-visible{outline:2px solid var(--brand-color);outline-offset:2px}
+#bq-res{scroll-margin-top:84px;min-height:420px}
+@media(max-width:640px){.bq-box{padding:14px}.bq-q b,.bq-t{font-size:16px}.bq-acts .bq-btn{padding:0 14px}}
+</style>
+<div class="bq" id="bq">
+  <p class="pg-lead">أسئلة طرحها الدكتور في مقالاته وأجاب عنها. اكتب ما يشغلك، وافتح السؤال لتقرأ جوابه بنصه.</p>
+
+  <div class="bq-box">
+    <label for="bq-q">عمّ تسأل؟</label>
+    <form id="bq-f"><input id="bq-q" type="search" autocomplete="off" placeholder="مثال: لماذا التقم الحوت يونس"/><button class="bq-btn bq-main" type="submit">ابحث</button></form>
+    <div class="bq-low"><div><label for="bq-s">أو تصفّح موضوعاً</label><select id="bq-s"><option value="">كل المواضيع</option></select></div><button class="bq-btn" type="button" id="bq-r">سؤال عشوائي</button></div>
+  </div>
+
+  <section id="bq-res" aria-live="polite">
+    <h2 id="bq-h">أسئلة من الموسوعة</h2>
+    <p class="n" id="bq-n"></p>
+    <ol class="bq-list" id="bq-l"></ol>
+    <button class="bq-btn" type="button" id="bq-m" style="margin-top:14px" hidden="hidden">عرض المزيد</button>
+  </section>
+</div>
+<script>
+//<![CDATA[
+(function () {
+  var DATA = %%DATA%%, LABELS = %%LABELS%%, LAST = '%%LAST%%';
+  var HOME = 'https://dr-rasheed.blogspot.com', FEED = HOME + '/feeds/posts/default', $ = function (id) { return document.getElementById('bq-' + id); };
+  if (!$('f')) return;
+  var Q = [], posts = {}, cur = [], shown = 0, ready = 0, freq = {};
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function nz(t) { return t.replace(/[\u064b-\u0653\u0670\u0640\u06d6-\u06ed]/g, '').replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627').replace(/\u0649/g, '\u064a').replace(/\u0629/g, '\u0647').replace(/[^\u0621-\u064a0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function tight(t) { return nz(t).replace(/ /g, ''); }
+  function add(p) { p[4].forEach(function (x) { Q.push({ q: x[0], k: x[1], n: x[2], p: p }); }); }
+  DATA.forEach(add);
+  function topic(i) { return (LABELS[i] || '').split('|').pop().trim(); }
+  function count(n) { var m = n % 100; return n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : n.toLocaleString('en-US') + ' ' + (m > 2 && m < 11 ? 'أسئلة' : m > 10 ? 'سؤالا\u064b' : 'سؤال'); }
+
+  // search: words of the reader are matched on their root part, and rare words weigh more
+  var STOP = {}; 'ما ماذا لماذا كيف هل من هو هي هم هذا هذه ذلك تلك في علي الي عن مع ان انه انها اذا لو لم لن لا كان كانت يكون الذي التي الذين قد ثم او اي اين متي كل بين هنا هناك فيه به له لها عليه منه عندما بعد قبل حتي بل يا سوال معني علاقه الدليل دليل ليش شو مين وين ايش عشان ايمتي امتي قديش اللي هاد هاي مش مو شي'.split(' ').forEach(function (w) { STOP[w] = 1; });
+  function stem(w) {
+    w = w.replace(/^(?:\u0648\u0627\u0644|\u0641\u0627\u0644|\u0628\u0627\u0644|\u0643\u0627\u0644|\u0644\u0644|\u0627\u0644)(?=.{3})/, '');
+    if (w.length > 4) w = w.replace(/^[\u0648\u0641](?=.{3})/, '').replace(/(?:\u0647\u0627|\u0647\u0645|\u0627\u062a|\u0648\u0646|\u064a\u0646|\u0648\u0627|\u0647)$/, '');
+    return w;
+  }
+  function toks(t) { return nz(t).split(' ').filter(function (w) { return w.length > 1 && !STOP[w]; }).map(stem); }
+  function prep() {
+    if (ready === Q.length) return; freq = {};
+    Q.forEach(function (x) { x.w = x.w || toks(x.q); x.t = x.t || toks(x.p[1] + ' ' + topic(x.p[3])); x.w.filter(function (w, i, a) { return a.indexOf(w) === i; }).forEach(function (w) { freq[w] = (freq[w] || 0) + 1; }); });
+    ready = Q.length;
+  }
+  function hit(L, w) { var b = 0; for (var i = 0; i < L.length; i++) { var x = L[i]; if (x === w) return 1; if (w.length > 2 && x.indexOf(w) === 0) b = Math.max(b, .7); else if (w.length > 2 && x.length > 2 && Math.abs(w.length - x.length) < 3 && (x.indexOf(w) > 0 || w.indexOf(x) > -1)) b = Math.max(b, .5); } return b; }
+  function search(t) {
+    prep(); var W = toks(t).filter(function (w, i, a) { return a.indexOf(w) === i; }), full = nz(t), sum = 0; if (!W.length) return [];
+    var I = W.map(function (w) { var v = Math.log(1 + Q.length / (1 + (freq[w] || 0))); if (!freq[w] && !Q.some(function (x) { return hit(x.w, w) || hit(x.t, w); })) v = .8; sum += v; return v; });
+    return Q.map(function (x) {
+      var s = 0; W.forEach(function (w, i) { s += I[i] * Math.min(1, hit(x.w, w) * .9 + hit(x.t, w) * .35); });
+      s /= sum; if (s && nz(x.q).indexOf(full) > -1) s += .5;
+      return { x: x, s: s - Math.min(x.w.length, 40) * .006 };
+    }).filter(function (r) { return r.s >= .3; }).sort(function (a, b) { return b.s - a.s; }).map(function (r) { return r.x; });
+  }
+
+  // the answer comes word for word from the article itself
+  function load(id) {
+    if (posts[id]) return posts[id];
+    return posts[id] = new Promise(function (ok, no) {
+      if (location.origin === HOME) return fetch('/feeds/posts/default/' + id + '?alt=json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(ok, no);
+      var cb = 'bq' + id, s = el('script'), t = setTimeout(no, 15000); window[cb] = function (j) { clearTimeout(t); ok(j); s.remove(); };
+      s.src = FEED + '/' + id + '?alt=json-in-script&callback=' + cb; s.onerror = no; document.head.appendChild(s);
+    }).then(function (j) { return new DOMParser().parseFromString(j.entry.content.$t, 'text/html'); }).catch(function (e) { delete posts[id]; throw e; });
+  }
+  function answer(x) {
+    return load(x.p[2]).then(function (doc) {
+      var B = doc.querySelectorAll('.qa-block'), key = tight(x.q), b = B[x.k];
+      function same(e) { var q = e && e.querySelector('.qa-question'); return q && tight(q.textContent).slice(-key.length) === key; }
+      if (!same(b)) b = Array.prototype.filter.call(B, same)[0];
+      var a = b && b.querySelector('.qa-answer'); if (!a) throw 0;
+      var box = el('div', 'bq-t'), next = b.nextElementSibling, last = a.textContent.trim();
+      Array.prototype.slice.call(a.childNodes).forEach(function (c) { box.appendChild(document.importNode(c, true)); });
+      for (var i = 0; i < 3 && next && /[:\uff1a]$/.test(last) && next.matches('.quran-verse,blockquote'); i++) { box.appendChild(document.importNode(next, true)); last = next.textContent.trim(); next = next.nextElementSibling; }
+      box.querySelectorAll('script,iframe,style').forEach(function (e) { e.remove(); });
+      box.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
+      return box;
+    });
+  }
+  function link(x) { return HOME + '/' + x.p[0] + '.html#:~:text=' + encodeURIComponent(x.q.split(' ').slice(0, x.n).join(' ')).replace(/-/g, '%2D'); }
+  function open(x, li, btn) {
+    var on = btn.getAttribute('aria-expanded') === 'true'; btn.setAttribute('aria-expanded', !on);
+    if (li.children[1]) { li.children[1].hidden = on; return; }
+    var a = el('div', 'bq-a'), body = el('p', 'n', 'جار\u064d إحضار الجواب من المقال...'), acts = el('div', 'bq-acts'), go = el('a', 'bq-btn', 'اقرأه في سياقه'), cp = el('button', 'bq-btn', 'نسخ الرابط');
+    go.href = link(x); cp.type = 'button';
+    cp.onclick = function () { navigator.clipboard.writeText(location.href.split('#')[0] + '#q-' + x.p[2] + '-' + x.k).then(function () { cp.textContent = 'تم النسخ'; setTimeout(function () { cp.textContent = 'نسخ الرابط'; }, 1500); }); };
+    acts.append(go, cp); a.append(body, acts); li.appendChild(a);
+    answer(x).then(function (b) { body.replaceWith(b); }).catch(function () { body.textContent = 'تعذ\u0651ر إحضار الجواب هنا. تجده في المقال نفسه.'; li.dataset.f = 1; });
+  }
+  function item(x) {
+    var li = el('li'), b = el('button', 'bq-q'), s = el('span'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    s.append(el('b', '', x.q), el('small', '', x.p[1])); b.appendChild(s); li.appendChild(b); b.onpointerenter = b.onpointerdown = function () { load(x.p[2]).catch(function () {}); }; b.onclick = function () { open(x, li, b); }; $('l').appendChild(li); return b;
+  }
+  function more() { var f = shown; cur.slice(shown, shown + 10).forEach(item); shown = Math.min(cur.length, shown + 10); $('m').hidden = shown >= cur.length; return $('l').children[f]; }
+  function list(L, h, n) { cur = L; shown = 0; $('l').textContent = ''; $('h').textContent = h; $('n').textContent = n; more(); }
+  function up() { $('res').scrollIntoView({ block: 'start' }); }
+  function any(L) { return L[Math.floor(Math.random() * L.length)]; }
+  function inTopic() { var v = $('s').value; return v === '' ? Q : Q.filter(function (x) { return x.p[3] === +v; }); }
+  function home() {
+    var L = [], T = {}, g = 0; while (L.length < 6 && g++ < 200) { var x = any(Q); if (x.q.length < 90 && !T[x.p[3]]) { T[x.p[3]] = 1; L.push(x); } }
+    list(L, 'أسئلة من الموسوعة', 'في البنك ' + count(Q.length) + '. هذه مختارة عشوائيا\u064b من مواضيع مختلفة.');
+  }
+  function one(x, h) { list([x], h, 'من موضوع: ' + topic(x.p[3])); $('l').firstChild.firstChild.click(); }
+  function hash() { var m = location.hash.match(/^#q-(\d+)-(\d+)$/), x = m && Q.filter(function (y) { return y.p[2] === m[1] && y.k === +m[2]; })[0]; if (x) one(x, 'السؤال المطلوب'); return x; }
+  function fresh() {
+    if (location.origin !== HOME) return;
+    fetch('/feeds/posts/default?alt=json&orderby=published&max-results=10&published-min=' + encodeURIComponent(LAST)).then(function (r) { return r.json(); }).then(function (j) {
+      var known = {}; DATA.forEach(function (p) { known[p[2]] = 1; });
+      (j.feed.entry || []).forEach(function (e) {
+        var id = e.id.$t.split('post-').pop(), l = e.link.filter(function (y) { return y.rel === 'alternate'; })[0], L = [], c = (e.category || []).map(function (y) { return y.term; }); if (known[id] || !l || new Date(e.published.$t) <= new Date(LAST)) return;
+        new DOMParser().parseFromString((e.content || {}).$t || '', 'text/html').querySelectorAll('.qa-block').forEach(function (b, k) {
+          var q = b.querySelector('.qa-question'); if (!q) return; q = q.textContent.replace(/\s+/g, ' ').trim().replace(/^(?:\u0627\u0644)?\u0633\u0624\u0627\u0644[^:\u061f?]{0,60}:\s*/, '');
+          if (q.length > 34 && /[\u061f?]/.test(q)) L.push([q, k, Math.min(8, q.split(' ').length)]);
+        });
+        var t = -1; c.forEach(function (y) { if (LABELS.indexOf(y) > -1) t = LABELS.indexOf(y); }); if (t < 0 && c[0]) t = LABELS.push(c[0]) - 1;
+        if (L.length) add([new URL(l.href).pathname.slice(1, -5), e.title.$t.trim(), id, t, L]);
+      });
+    }).catch(function () {});
+  }
+  var C = {}; Q.forEach(function (x) { C[x.p[3]] = (C[x.p[3]] || 0) + 1; });
+  LABELS.map(function (l, i) { return i; }).sort(function (a, b) { return topic(a).localeCompare(topic(b), 'ar'); }).forEach(function (i) { var o = el('option', '', topic(i) + ' (' + C[i] + ')'); o.value = i; $('s').appendChild(o); });
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault(); var t = $('q').value.trim(); if (!t) return; $('s').value = ''; var L = search(t).slice(0, 60);
+    if (L.length) list(L, 'أقرب الأسئلة إلى سؤالك', count(L.length) + '، والأقرب أولا\u064b.'), load(L[0].p[2]).catch(function () {}); else { list([], 'لم نجد سؤالا\u064b قريبا\u064b', 'جر\u0651ب كلمة واحدة من سؤالك، مثل اسم نبي أو موضوع. ويمكنك أيضا\u064b البحث داخل نصوص المقالات كلها:'); var a = el('a', 'bq-btn', 'البحث الشامل'); a.href = '/p/search.html?q=' + encodeURIComponent(t); a.style.cssText = 'display:inline-flex;align-items:center;margin-top:12px;text-decoration:none'; $('l').appendChild(a); }
+    up();
+  });
+  $('s').addEventListener('change', function () { if (this.value === '') return home(); $('q').value = ''; var L = inTopic(); list(L, topic(+this.value), count(L.length) + '، من الأحدث إلى الأقدم.'); });
+  $('r').onclick = function () { one(any(inTopic()), 'سؤال عشوائي'); };
+  $('m').onclick = function () { var li = more(); if (li) li.firstChild.focus(); };
+  window.addEventListener('hashchange', hash);
+  if (!hash()) home(); fresh(); (window.requestIdleCallback || setTimeout)(prep);
+})();
+//]]>
+</script>

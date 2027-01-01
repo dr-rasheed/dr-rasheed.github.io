@@ -1,0 +1,429 @@
+<style>
+.lv{max-width:900px;margin:0 auto 48px;color:var(--text-primary)}
+.lv section{margin:0 0 36px}
+.lv h2{font-size:20px;font-weight:800;margin:0 0 6px;line-height:1.5;display:flex;align-items:center;gap:8px;border:0;padding:0}
+.lv-sub,.lv-live p{margin:0 0 16px;font-size:14px;line-height:1.8;color:var(--text-secondary)}
+.lv a{text-decoration:none}
+.lv-live{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:18px}
+.lv-btns{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.lv-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-primary)!important;font-weight:700;font-size:14px}
+.lv-b.main{background:var(--brand-color);border-color:var(--brand-color);color:var(--brand-contrast)!important}
+.lv-player{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;scroll-margin-top:80px}
+.lv-player iframe,.lv-face,.lv-face img{position:absolute;inset:0;width:100%;height:100%;border:0;margin:0;border-radius:0}
+.lv-face{padding:0;background:#000;cursor:pointer}
+.lv-face img{object-fit:cover}
+.lv-play{position:absolute;inset:0;margin:auto;width:68px;height:68px;border-radius:50%;background:var(--brand-color);color:var(--brand-contrast);display:flex;align-items:center;justify-content:center}
+.lv-now{display:flex;justify-content:space-between;gap:14px;align-items:baseline;margin:10px 0 16px;font-size:14px;font-weight:700;line-height:1.7}
+.lv-now a{flex-shrink:0;font-size:13px;color:var(--brand-color)}
+.lv-find{display:flex;align-items:center;gap:10px;border:1px solid var(--border-color);border-radius:10px;padding:0 14px;background:var(--bg-card);margin-bottom:12px;color:var(--text-secondary)}
+.lv-find:focus-within{border-color:var(--brand-color)}
+.lv-find input{flex:1;min-width:0;height:48px;border:0;background:none;color:var(--text-primary);font:inherit;font-size:16px;outline:0}
+.lv-st{border-bottom:1px solid var(--border-color)}
+.lv-st summary{display:flex;align-items:center;gap:12px;min-height:84px;padding:8px 0;cursor:pointer;list-style:none;font-weight:700;font-size:15px}
+.lv-st summary::-webkit-details-marker{display:none}
+.lv-st summary img{width:112px;height:63px;object-fit:cover;border-radius:8px;margin:0;flex-shrink:0}
+.lv-st summary>.material-symbols-outlined{color:var(--text-secondary);transition:transform .2s}
+.lv-st[open] summary>.material-symbols-outlined{transform:rotate(180deg)}
+.lv-st-t small,.lv-card h3 small{display:block;font-size:13px;font-weight:500;color:var(--text-secondary)}
+.lv-in{display:flex;flex-wrap:wrap;gap:0 18px;padding:0 6px 6px}
+.lv-in p{width:100%;margin:0 0 4px;font-size:14px;line-height:1.8;color:var(--text-secondary)}
+.lv-in a{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:14px;font-weight:700;color:var(--brand-color)}
+.lv-st li i{font-style:normal;font-size:12px;color:var(--text-secondary)}
+.lv-st-t{flex:1;min-width:0}
+.lv-st ol{list-style:none;margin:0 0 14px;padding:0}
+.lv-st li{margin:0;padding:0}
+.lv-st li a{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:baseline;padding:10px 6px;border-radius:8px;color:var(--text-primary);font-size:14px;line-height:1.7}
+.lv-st li a:hover,.lv-st li a.on{background:var(--brand-light)}
+.lv-st li b,.lv-st time{color:var(--text-secondary);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.lv-none{font-size:14px;color:var(--text-secondary);margin:12px 0}
+.lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px}
+.lv-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;overflow:hidden}
+.lv-th{position:relative;display:block;aspect-ratio:16/9;background:#000}
+.lv-th img{width:100%;height:100%;object-fit:cover;display:block;margin:0;border-radius:0}
+.lv-c{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.78);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px}
+.lv-card h3{margin:12px 14px 0;font-size:16px;font-weight:800;line-height:1.6}
+.lv-row{display:flex;gap:4px;padding:4px 6px 8px}
+.lv-row a{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 8px;font-size:14px;font-weight:700;color:var(--brand-color)}
+.lv-mem{background:var(--box-bg);border:1px solid var(--border-color);border-radius:14px;padding:18px}
+.lv-mem .lv-grid{margin-bottom:16px}
+.lv-4{grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px}
+.lv-mem .lv-4{grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:10px}
+.lv-4 .lv-card h3{font-size:15px}.lv-4 .lv-row a{font-size:13px;padding:0 5px}
+.lv-end{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lv-end a{border:1px solid var(--border-color);border-radius:12px;padding:14px 16px;color:var(--text-primary)}
+.lv-end strong{display:block;font-size:15px}.lv-end span{font-size:13px;color:var(--text-secondary)}
+.lv a:focus-visible,.lv button:focus-visible,.lv summary:focus-visible{outline:2px solid var(--brand-color);outline-offset:2px}
+@media(max-width:600px){.lv-btns,.lv-end{grid-template-columns:1fr}.lv-grid{grid-template-columns:1fr 1fr;gap:10px}.lv-card h3{margin:10px 10px 0;font-size:14px}.lv-st summary img{width:88px;height:50px}.lv-row{flex-direction:column;gap:0;padding:2px 2px 6px}.lv-st li a{grid-template-columns:34px 1fr auto}}
+</style>
+<div class="lv">
+  <p class="pg-lead">محاضرات الدكتور رشيد الجراح بصوته: البث المباشر، وسلسلة الشبكة العنكبوتية، والسلاسل المسجلة.</p>
+
+  <!-- 1. البث المباشر -->
+  <section class="lv-live">
+    <div class="lv-live-t">
+      <h2>البث المباشر</h2>
+      <p>المواعيد غير ثابتة، والحضور مجاني. اشترك بالإشعارات ليصلك التنبيه فور بدء البث.</p>
+    </div>
+    <div class="lv-btns">
+      <a class="lv-b main" href="https://www.tiktok.com/@rasheedjarrah/live" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px">play_arrow</span> شاهد البث على تيك توك</a>
+      <a class="lv-b" href="https://whatsapp.com/channel/0029Vb5cyBKDTkKC7JLyY71M" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px">notifications</span> إشعارات واتساب</a>
+      <a class="lv-b" href="https://t.me/dr_Rasheed_com" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px">campaign</span> إشعارات تيليجرام</a>
+    </div>
+  </section>
+
+  <!-- 2. الشبكة العنكبوتية -->
+  <section class="lv-web" id="web">
+    <h2>سلسلة نظرية الشبكة العنكبوتية</h2>
+    <p class="lv-sub">القرآن نسيج محكم يفسر بعضه بعضاً. 157 حلقة مفتوحة للجميع في 11 سلسلة، والدكتور يجيب فيها من نص مقالاته.</p>
+    <div class="lv-player" id="lv-player">
+      <button type="button" class="lv-face" data-v="8xCwrQFzMXY" data-l="PLA9M0C4OkMUJfmD7xu8GULHJT1SvNxR-r" aria-label="تشغيل الحلقة الأولى">
+        <img src="https://i.ytimg.com/vi/8xCwrQFzMXY/hqdefault.jpg" width="480" height="360" alt="" loading="lazy" decoding="async">
+        <span class="lv-play"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:34px">play_arrow</span></span>
+      </button>
+    </div>
+    <div class="lv-now"><span id="lv-now">ابدأ من الحلقة الأولى</span><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUJfmD7xu8GULHJT1SvNxR-r" target="_blank" rel="noopener noreferrer">القائمة على يوتيوب</a></div>
+    <label class="lv-find"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px">search</span><input type="search" id="lv-q" placeholder="ابحث في عناوين الحلقات: الصيام، آدم، العرش..." autocomplete="off" aria-label="ابحث في عناوين الحلقات"></label>
+    <p class="lv-none" id="lv-none" hidden>لا توجد حلقة بهذا العنوان.</p>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/VQy93QkXr_0/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">أسماء الله الحسنى والعرش<small>12 حلقة · تموز – آب 2025</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=8xCwrQFzMXY&amp;list=PLJMCiHpVQ72s" data-v="8xCwrQFzMXY" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>1</b><span>لو عشت في زمن الأنبياء، هل كنت ستؤمن؟ سؤال يكشف منهجية البحث عن الحقيقة</span><time>1:35:09</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=j58eP5t7GDQ&amp;list=PLJMCiHpVQ72s" data-v="j58eP5t7GDQ" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>2</b><span>&quot;ولقد يسّرنا القرآن للذكر&quot;: لماذا يبدو القرآن صعباً رغم وعد الله بتيسيره؟</span><time>53:25</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=qBMIcJC84Vw&amp;list=PLJMCiHpVQ72s" data-v="qBMIcJC84Vw" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>3</b><span>سر سورة الفاتحة: ليست مجرد سورة، بل هي ملخص الكون كله!</span><time>53:42</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=g8LRYELDMIQ&amp;list=PLJMCiHpVQ72s" data-v="g8LRYELDMIQ" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>4</b><span>ما هو اسم الله الأعظم؟ كشف سر كلمة &quot;هو&quot; في القرآن!</span><time>50:32</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=WVM3Gp0ToKQ&amp;list=PLJMCiHpVQ72s" data-v="WVM3Gp0ToKQ" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>5</b><span>أين الله؟ الجواب الصادم من القرآن: &quot;والله من ورائهم محيط&quot;</span><time>1:11:22</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=qXksEXqa9dY&amp;list=PLJMCiHpVQ72s" data-v="qXksEXqa9dY" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>6</b><span>&quot;لم يلد ولم يولد&quot;: الشفرة القرآنية التي تفكك كل أساطير الآلهة</span><time>41:23</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=VQy93QkXr_0&amp;list=PLJMCiHpVQ72s" data-v="VQy93QkXr_0" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>7</b><span>سر الأصابع الخمسة: شفرة القوى الكونية التي يملكها الله وحده</span><time>51:21</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=EPAo9H55x1c&amp;list=PLJMCiHpVQ72s" data-v="EPAo9H55x1c" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>8</b><span>ثورة لغوية: كيف تكشف &quot;المقاطع الصوتية&quot; أسرار أسماء الله الحسنى؟</span><time>49:00</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=mOTRhnf7RV0&amp;list=PLJMCiHpVQ72s" data-v="mOTRhnf7RV0" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>9</b><span>سر الـ 8 حملة للعرش: هندسة كونية تكشف عن آلية السيطرة الإلهية</span><time>1:03:24</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=dGo1q4252Mc&amp;list=PLJMCiHpVQ72s" data-v="dGo1q4252Mc" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>10</b><span>اكتشف سر هندسة الكون: لماذا 7 سماوات و 8 حملة للعرش؟</span><time>1:09:14</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=-jXFJwt1v10&amp;list=PLJMCiHpVQ72s" data-v="-jXFJwt1v10" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>11</b><span>«الرحمن على العرش استوى»… كيف نفهمها اليوم؟</span><time>57:17</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=S5RNk-aYqks&amp;list=PLJMCiHpVQ72s" data-v="S5RNk-aYqks" data-l="PLJMCiHpVQ72s" target="_blank" rel="noopener noreferrer"><b>11ب</b><span>شيفرة عرش الرحمن: ما الفرق بين العرش العظيم، الكريم، والمجيد؟</span><time>1:13:23</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/DBox9ExNBac/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">قصة الخلق وآدم<small>31 حلقة · آب – أيلول 2025</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%7C%20%D9%82%D8%B5%D8%A9%20%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9%20%D8%A7%D9%84%D8%AE%D9%84%D9%82"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=mpnrjh98ab4&amp;list=PLaquoALKHffY" data-v="mpnrjh98ab4" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>12</b><span>كود الكون الخفي: لماذا بدأ الخلق بـ &quot;البعوضة&quot; وانتهى بالإنسان؟</span><time>1:10:50</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=PKVlfs3B2eY&amp;list=PLaquoALKHffY" data-v="PKVlfs3B2eY" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>13</b><span>لغز &quot;الأمم&quot;: لماذا بقي الأسد أسداً وتفرق البشر إلى أمم؟</span><time>1:14:21</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=mnJioHQvuy4&amp;list=PLaquoALKHffY" data-v="mnJioHQvuy4" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>14</b><span>لغز الخلق: لماذا بدأ الله بـ &quot;البعوضة&quot; ولم يبدأ بالإنسان؟</span><time>1:05:59</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=rN1nwnrpZWQ&amp;list=PLaquoALKHffY" data-v="rN1nwnrpZWQ" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>15</b><span>سر الخلق الأعظم: لماذا لم يتوقف الخلق عند آدم واستمر إلى اليوم؟</span><time>1:04:55</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=6GtN7oekaHo&amp;list=PLaquoALKHffY" data-v="6GtN7oekaHo" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>16</b><span>لأول مرة: الكشف عن الفرق الحقيقي بين &quot;الرحمن&quot; و&quot;الرحيم&quot; والذي سيغير فهمك للقرآن</span><time>1:19:19</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=5R0cippIYZw&amp;list=PLaquoALKHffY" data-v="5R0cippIYZw" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>17</b><span>لغز &quot;النفس&quot; التي تغادر جسدك كل ليلة: إلى أين تذهب وماذا ترى؟</span><time>1:11:58</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=w9Dn43yaQoc&amp;list=PLaquoALKHffY" data-v="w9Dn43yaQoc" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>18</b><span>شيفرة الخلق: لماذا سجدت الملائكة للإنسان رغم أن الجن أفضل منه في أصل الخلقة؟</span><time>1:35:53</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=Lp9aLP4ltDc&amp;list=PLaquoALKHffY" data-v="Lp9aLP4ltDc" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>19</b><span>لأول مرة: كشف سر &quot;الشجرة الملعونة&quot; وكيف غير إبليس خلق الله بيولوجياً!</span><time>1:18:08</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=IDT1TeXWgDo&amp;list=PLaquoALKHffY" data-v="IDT1TeXWgDo" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>20</b><span>سر &quot;الاصطفاء&quot; الأول: كيف تفوق آدم على البشرية كلها في منافسة إلهية؟</span><time>1:07:11</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=5YAtcFIHUhc&amp;list=PLaquoALKHffY" data-v="5YAtcFIHUhc" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>21</b><span>تدبر سورة البقرة: تحليل مفهوم &quot;علم الأسماء&quot; وعلاقته بخلافة آدم في الأرض</span><time>1:18:29</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=nGPFFtBPx7Y&amp;list=PLaquoALKHffY" data-v="nGPFFtBPx7Y" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>22</b><span>هل &quot;ا ل م&quot; و &quot;ح م&quot; هي لغة الملائكة؟ مفتاح فهم القوة الكونية المفقودة</span><time>1:31:29</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=lDD6YNdr4FU&amp;list=PLaquoALKHffY" data-v="lDD6YNdr4FU" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>23</b><span>سر &quot;الكتاب&quot; و&quot;الحكم&quot; و&quot;النبوة&quot;: المراحل الثلاث التي يمر بها كل رسول قبل اختياره</span><time>1:19:59</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=DBox9ExNBac&amp;list=PLaquoALKHffY" data-yt="1" target="_blank" rel="noopener noreferrer"><b>24</b><span>سر الشجرة المحرمة: هل كان إغواء الشيطان كذبة أم حقيقة مغيبة؟ <i>على يوتيوب</i></span><time>1:53:08</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=MPeoQy57p8Y&amp;list=PLaquoALKHffY" data-v="MPeoQy57p8Y" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>25</b><span>لأول مرة: كيف كان المحيض &quot;مكافأة إلهية&quot; لزوجة آدم وليس عقابًا؟</span><time>59:22</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=aEdDySZMzSA&amp;list=PLaquoALKHffY" data-v="aEdDySZMzSA" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>26</b><span>السر الذي لم يخبرك به أحد: كيف أنقذت حواء البشرية من خطيئة آدم؟</span><time>1:00:32</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=sRRiHHsYdcc&amp;list=PLaquoALKHffY" data-yt="1" target="_blank" rel="noopener noreferrer"><b>27</b><span>سر &quot;القوامة&quot;: لم تكن تفضيلاً للرجل.. بل كانت الثمن الذي دفعه! <i>على يوتيوب</i></span><time>50:48</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=TH7Mx7grxzs&amp;list=PLaquoALKHffY" data-yt="1" target="_blank" rel="noopener noreferrer"><b>28</b><span>فلسفة اللباس في القرآن: من قصة الخلق الأول إلى التشريع الحكيم <i>على يوتيوب</i></span><time>1:00:59</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=BjQ8ucpQ938&amp;list=PLaquoALKHffY" data-v="BjQ8ucpQ938" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>29</b><span>كشف السر الأعظم: عواقب و تبعات لحظة أكل آدم من الشجرة!</span><time>1:00:55</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=2FVe1LnppJM&amp;list=PLaquoALKHffY" data-v="2FVe1LnppJM" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>30</b><span>تحليل رمي الجمرات ووادي منى في ضوء قصة هبوط آدم والشيطان</span><time>1:06:26</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=vV504FDJvN4&amp;list=PLaquoALKHffY" data-v="vV504FDJvN4" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>31</b><span>نظرية الشبكة العنكبوتية: تحليل علاقة الكعبة بالمسجد الأقصى وجنة المأوى</span><time>54:49</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=nHyenyR88nk&amp;list=PLaquoALKHffY" data-v="nHyenyR88nk" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>32</b><span>الكعبة ليست مجرد بناء.. إنها &quot;ميزان&quot; الكون الذي يحفظ توازن الأرض والسماوات</span><time>1:13:44</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=zM9RIj6hS4A&amp;list=PLaquoALKHffY" data-v="zM9RIj6hS4A" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>33</b><span>تدبر قصة أبناء آدم: تحليل شخصيات إدريس وإسرائيل بمنهج الشبكة العنكبوتية</span><time>2:06:12</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=YUwyLSVgKkM&amp;list=PLaquoALKHffY" data-yt="1" target="_blank" rel="noopener noreferrer"><b>34</b><span>تدبر سورة المائدة (27): نظرية تأملية في قصة ابني آدم <i>على يوتيوب</i></span><time>2:09:13</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=9piiGJn7dGo&amp;list=PLaquoALKHffY" data-v="9piiGJn7dGo" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>35</b><span>تدبر قصة ابني آدم: تحليل مفهوم القربان وعلاقته بشعائر الحج</span><time>1:20:01</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=k3O8KOgcXeg&amp;list=PLaquoALKHffY" data-v="k3O8KOgcXeg" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>36</b><span>تفسير جديد لقوله تعالى &quot;إذ قربا قربانا&quot;: هل كان القربان واحداً أم اثنين؟</span><time>59:17</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=v52d55ZSVds&amp;list=PLaquoALKHffY" data-v="v52d55ZSVds" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>37</b><span>نظرية الشبكة العنكبوتية: الربط المدهش بين قصة ابني آدم، ناقة الله، وقصة مريم</span><time>2:08:24</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=NkgPcLUl9YE&amp;list=PLaquoALKHffY" data-v="NkgPcLUl9YE" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>38</b><span>تدبر قصة ابني آدم: تحليل مفهوم الخاسرين والنادمين في سورة المائدة</span><time>1:06:02</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=Dlr27_8om-c&amp;list=PLaquoALKHffY" data-v="Dlr27_8om-c" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>39</b><span>تدبر قصة ابني آدم: سر النجاة من القصاص وعقوبة &quot;النفي من الأرض</span><time>51:22</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=BoK8Ndt0VfM&amp;list=PLaquoALKHffY" data-v="BoK8Ndt0VfM" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>40</b><span>سر الأداة التي كشفت لإبراهيم مكان بيت آدم الأول</span><time>1:42:05</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=jbHkua4_Ao8&amp;list=PLaquoALKHffY" data-yt="1" target="_blank" rel="noopener noreferrer"><b>41</b><span>ملخص شامل لحلقات لنظرية الشبكة العنكبوتية : تحليل وتدبر <i>على يوتيوب</i></span><time>1:59:09</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=j87VvcnenFo&amp;list=PLaquoALKHffY" data-v="j87VvcnenFo" data-l="PLaquoALKHffY" target="_blank" rel="noopener noreferrer"><b>42</b><span>سر المشعر الحرام: العهد الذي قطعته على نفسك ونسيته يوم ولادتك!</span><time>1:24:08</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/PJgp2n5oxls/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">علم الله والمشيئة<small>8 حلقات · أيلول – تشرين الأول 2025</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%7C%20%D9%87%D9%84%20%D9%84%D8%B9%D9%84%D9%85%20%D8%A7%D9%84%D9%84%D9%87%20%D8%AD%D8%AF%D9%88%D8%AF%20%D8%9F"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=LKQmz8OgloA&amp;list=PLJFba_B9wBUQ" data-v="LKQmz8OgloA" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>43</b><span>سر الإرادة الإلهية: لماذا لا يسير الكون كله بإرادة الله؟</span><time>59:17</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=92x2RLo8z-A&amp;list=PLJFba_B9wBUQ" data-v="92x2RLo8z-A" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>44</b><span>سر الميثاق الأول: هل نسينا وعدنا الأزلي؟</span><time>1:09:31</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=PJgp2n5oxls&amp;list=PLJFba_B9wBUQ" data-v="PJgp2n5oxls" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>45</b><span>ما وراء القدر: لغز الحرية والمشيئة الإلهية!</span><time>1:18:45</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=VMjsDZkYIW8&amp;list=PLJFba_B9wBUQ" data-v="VMjsDZkYIW8" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>46</b><span>شيفرة القلب: ما هو الشيء الوحيد الذي ينتظر الله حدوثه ليعلمه؟</span><time>1:06:20</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=w3_g90EhrMs&amp;list=PLJFba_B9wBUQ" data-v="w3_g90EhrMs" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>47</b><span>هل نقول الحمد لله عند الابتلاء أم نقول إنا لله و إنا إليه راجعون</span><time>2:15:04</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=Q0aJ0C1HoqY&amp;list=PLJFba_B9wBUQ" data-v="Q0aJ0C1HoqY" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>48</b><span>شيفرة سورة المسد: الخطيئة التي حسمت مصير &quot;أبي لهب&quot; وأغلقت أبواب السماء</span><time>1:15:26</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=WXdJMK8cbRA&amp;list=PLJFba_B9wBUQ" data-v="WXdJMK8cbRA" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>49</b><span>شيفرة الغلام المقتول: لماذا كان قلبه أقسى من قلب فرعون؟</span><time>1:01:05</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=QyuXvI6iH4A&amp;list=PLJFba_B9wBUQ" data-v="QyuXvI6iH4A" data-l="PLJFba_B9wBUQ" target="_blank" rel="noopener noreferrer"><b>50</b><span>شيفرة القرآن الخفية: لماذا &quot;يعلم&quot; الله ولا &quot;يعرف&quot;؟ السر الذي يغير كل شيء</span><time>1:08:59</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/3-TeFQlnTOg/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">لغة القرآن الكريم<small>17 حلقة · تشرين الأول – تشرين الثاني 2025</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%7C%20%D9%83%D8%AA%D8%A7%D8%A8%20%D9%84%D8%BA%D8%A9%20%D8%A3%D9%85%20%D9%84%D8%B3%D8%A7%D9%86%20(%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9%20%D8%AA%D8%AD%D9%84%D9%8A%D9%84%D9%8A%D8%A9)"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=8Cx6qJ3e7Jg&amp;list=PLb4WisyfyiTs" data-v="8Cx6qJ3e7Jg" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>51</b><span>هل تحوّل أصحاب السبت إلى قردة حقيقيين؟ الجواب الصادم الذي يغير فهمك للمجاز</span><time>58:09</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=zfXhnDSafo8&amp;list=PLb4WisyfyiTs" data-v="zfXhnDSafo8" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>52</b><span>رحلة ذي القرنين الفضائية: لماذا لا يوجد مجاز في القرآن وما علاقة ذلك بالسماء؟</span><time>1:00:17</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=FwhC_Be8viI&amp;list=PLb4WisyfyiTs" data-v="FwhC_Be8viI" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>53</b><span>لماذا يتحدث الله بصيغة الجمع &quot;نحن&quot;؟ اكتشاف مذهل يغير فهمك للقرآن</span><time>46:44</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=buyC1ulhDxQ&amp;list=PLb4WisyfyiTs" data-v="buyC1ulhDxQ" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>53</b><span>شيفرة القرآن الخفية: سر الفرق بين &quot;جاء&quot; و&quot;أتى&quot; الذي يغير كل شيء</span><time>1:11:26</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=QQ3YFKRn-r0&amp;list=PLb4WisyfyiTs" data-v="QQ3YFKRn-r0" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>54</b><span>سر الآيات التي &quot;كسرت&quot; قواعد اللغة العربية: هل كان النُحاة على خطأ؟</span><time>1:15:51</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=bgcX5c499PY&amp;list=PLb4WisyfyiTs" data-v="bgcX5c499PY" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>55</b><span>هل إيمانك حر أم موروث؟ حركة إعرابية واحدة في القرآن تفصل بينهما!</span><time>1:32:58</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=bQ-Z8qO10Os&amp;list=PLb4WisyfyiTs" data-v="bQ-Z8qO10Os" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>56</b><span>سر &quot;النبأ&quot; القرآني: الكلمة التي تهدم 1000 عام من قواعد النحو</span><time>1:51:37</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=-I8PHacVgn8&amp;list=PLb4WisyfyiTs" data-v="-I8PHacVgn8" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>57</b><span>سر الجمع والمفرد في القرآن: شيفرة لغوية حيرت المفسرين</span><time>1:36:41</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=3-TeFQlnTOg&amp;list=PLb4WisyfyiTs" data-v="3-TeFQlnTOg" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>58</b><span>سر &quot;الحرف الزائد&quot; في سورة يوسف: هل هناك كلمات لا معنى لها في القرآن؟</span><time>1:16:58</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=CGE_XDUkICA&amp;list=PLb4WisyfyiTs" data-v="CGE_XDUkICA" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>59</b><span>سر حرف الجر الذي صحح عقيدتنا: هل الله &quot;فوق&quot; العرش حقاً؟</span><time>52:12</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=M4i1Kvj_SBs&amp;list=PLb4WisyfyiTs" data-v="M4i1Kvj_SBs" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>60</b><span>كيف يحل حرف واحد لغز &quot;الرحمن على العرش استوى&quot;؟</span><time>1:38:21</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=qlh6ix82Ifk&amp;list=PLb4WisyfyiTs" data-v="qlh6ix82Ifk" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>61</b><span>سر &quot;الـ&quot; التعريف الذي قلب موازين الحرام والحلال في القرآن!</span><time>1:28:16</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=XjV2psyjUMQ&amp;list=PLb4WisyfyiTs" data-v="XjV2psyjUMQ" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>62</b><span>سر (هو) الذي حير المفسرين: لماذا يسبق اسم الله ويتأخر عن البشر؟</span><time>47:26</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=ZZwH0s7Qb7U&amp;list=PLb4WisyfyiTs" data-yt="1" target="_blank" rel="noopener noreferrer"><b>63</b><span>سر آية &quot;ولا تمنن تستكثر&quot;: شيفرة قرآنية تُكشف لأول مرة بعد 1400 عام! <i>على يوتيوب</i></span><time>1:03:24</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=4lENCiqIWN4&amp;list=PLb4WisyfyiTs" data-yt="1" target="_blank" rel="noopener noreferrer"><b>64</b><span>سر &quot;المرقد&quot;: هل كشف القرآن شيفرة ما بعد الموت التي لم نفهمها؟ <i>على يوتيوب</i></span><time>1:25:44</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=wkTy2uu3UmE&amp;list=PLb4WisyfyiTs" data-v="wkTy2uu3UmE" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>65</b><span>لماذا يُفطر التدخين ولا تُفطر الحقنة؟ كشف شيفرة اللفظ القراني</span><time>2:24:48</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=38_6mi8So6g&amp;list=PLb4WisyfyiTs" data-v="38_6mi8So6g" data-l="PLb4WisyfyiTs" target="_blank" rel="noopener noreferrer"><b>66</b><span>هل اللغة العربية مقدسة؟ اكتشف الحكمة الخفية وراء اختيار لسان القرآن</span><time>1:23:25</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/CYrS-SZH3vs/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">قضايا المرأة<small>14 حلقة · كانون الأول 2025 – كانون الثاني 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><p>سُجّلت هذه السلسلة مرتين: هذا التسجيل الجديد، والقديم (2020) في أسفل الصفحة.</p><a href="https://www.youtube.com/playlist?list=PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%20%7C%20%D8%AC%D8%AF%D9%84%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B0%D9%83%D8%B1%20%D9%88%D8%A7%D9%84%D8%A7%D9%86%D8%AB%D9%89"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=CYrS-SZH3vs&amp;list=PLG_UkR2Vqq6I" data-v="CYrS-SZH3vs" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>67</b><span>شيفرة القرآن الخفية: سر كلمة &quot;الناس&quot; التي كشفت أن النساء غير مخاطبات بالتكليف</span><time>56:55</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=F2__QCeDWKw&amp;list=PLG_UkR2Vqq6I" data-yt="1" target="_blank" rel="noopener noreferrer"><b>68</b><span>سر &quot;الناس&quot; والنساء في القرآن: الشيفرة الخفية وراء إباحة تعدد الزوجات للرجل فقط! <i>على يوتيوب</i></span><time>1:02:48</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=gHCfV9Rifjw&amp;list=PLG_UkR2Vqq6I" data-v="gHCfV9Rifjw" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>69</b><span>تدبر تعدد الزوجات في القرآن: فهم جديد لآية &quot;مثنى وثلاث ورباع&quot;</span><time>52:07</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=HfIzrkVOeZE&amp;list=PLG_UkR2Vqq6I" data-v="HfIzrkVOeZE" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>70</b><span>قصة زيد وزينب وتحريم الزواج على النبي - تدبر سورة الأحزاب</span><time>39:31</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=JaxRiVU1fgc&amp;list=PLG_UkR2Vqq6I" data-v="JaxRiVU1fgc" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>71</b><span>تدبر عقود الزواج في القرآن: الفرق بين النكاح، المكاتبة، والاستمتاع</span><time>42:55</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=z4gcj92MYJM&amp;list=PLG_UkR2Vqq6I" data-v="z4gcj92MYJM" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>72</b><span>شفرة &quot;مثنى وثلاث ورباع&quot; و الفرق بين المحصن و البكر و الثيب</span><time>59:59</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=rldCz7g8_dM&amp;list=PLG_UkR2Vqq6I" data-v="rldCz7g8_dM" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>73</b><span>لماذاشُرع تعددالزوجات؟ اكتشف كيف حوّل القرآن الزواج إلى آلية لحماية أموال اليتامى</span><time>44:56</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=Wo1rxjA8RpA&amp;list=PLG_UkR2Vqq6I" data-v="Wo1rxjA8RpA" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>74</b><span>تدبر معنى الكفالة في القرآن: فهم جديد لقصة موسى وقصة مريم وزكريا</span><time>48:16</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=4zE9gNpHtJE&amp;list=PLG_UkR2Vqq6I" data-v="4zE9gNpHtJE" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>75</b><span>الكفالة بالزواج • استحالة العدل بين النساء • قصة زينب بنت جحش</span><time>40:46</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=8BL6afRZTMs&amp;list=PLG_UkR2Vqq6I" data-v="8BL6afRZTMs" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>76</b><span>نظرية ملك اليمين الجديدة • الموظف والعامل بدلاً من الجارية والسبية</span><time>39:37</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=c9k3012I9aE&amp;list=PLG_UkR2Vqq6I" data-v="c9k3012I9aE" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>77</b><span>هل النسيء تلاعب بالزمن أم بالنساء؟ كشف علاقة الآية بزواج المحارم</span><time>57:30</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=CqUMU0xAKjI&amp;list=PLG_UkR2Vqq6I" data-v="CqUMU0xAKjI" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>78</b><span>كم كان عمر السيدة عائشة؟ الأدلة القرآنية تكشف ما غفلت عنه كتب التراث</span><time>45:07</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=B-EYjPWw8bY&amp;list=PLG_UkR2Vqq6I" data-v="B-EYjPWw8bY" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>79</b><span>لماذا ينسب القرآن البيت للمرأة ويأمر بمكاتبة الموظفة؟</span><time>42:54</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=BLof0f3RPCs&amp;list=PLG_UkR2Vqq6I" data-v="BLof0f3RPCs" data-l="PLG_UkR2Vqq6I" target="_blank" rel="noopener noreferrer"><b>80</b><span>هل تخنق زوجتك بالحب؟ المعنى الحقيقي للنشوز والإعراض ونظرية العظام</span><time>39:26</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/vJ6bzh74xmg/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">ماذا ستفعل النساء في الجنة؟<small>6 حلقات · كانون الثاني 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><p>سُجّلت هذه السلسلة مرتين: هذا التسجيل الجديد، والقديم (2021) في أسفل الصفحة.</p><a href="https://www.youtube.com/playlist?list=PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%20%7C%20%D9%85%D8%A7%D8%B0%D8%A7%20%D8%B3%D8%AA%D9%81%D8%B9%D9%84%20%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AC%D9%86%D8%A9"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=oo1rSKueXj4&amp;list=PLRj-B_aJP_vI" data-v="oo1rSKueXj4" data-l="PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><b>81</b><span>هل النشوز التصاق أم تمرد؟ وماذا ستفعل النساء في الجنة؟</span><time>56:03</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=fGIJnzZFPho&amp;list=PLRj-B_aJP_vI" data-v="fGIJnzZFPho" data-l="PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><b>82</b><span>مصير الزوجات في الآخرة • هل الحور العين للرجال فقط؟ • مفهوم التحبير واللمس</span><time>56:52</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=0KN9SX-9sGw&amp;list=PLRj-B_aJP_vI" data-v="0KN9SX-9sGw" data-l="PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><b>83</b><span>حقيقة الحور العين / الفرق بين الاصطفاء والاختيار / منافسة آدم</span><time>57:21</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=vJ6bzh74xmg&amp;list=PLRj-B_aJP_vI" data-v="vJ6bzh74xmg" data-l="PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><b>84</b><span>من هي &quot;حوراء&quot;؟ الاسم الحقيقي لزوجة آدم وسر &quot;الحور العين&quot; كأداة تواصل في الجنة</span><time>51:16</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=mzMq0oi17Oo&amp;list=PLRj-B_aJP_vI" data-v="mzMq0oi17Oo" data-l="PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><b>85</b><span>سؤال الوجود الأكبر: هل وقعت على عقد مجيئك إلى الدنيا في عرفات؟</span><time>1:06:49</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=KzioJbi6mUA&amp;list=PLRj-B_aJP_vI" data-v="KzioJbi6mUA" data-l="PLRj-B_aJP_vI" target="_blank" rel="noopener noreferrer"><b>86</b><span>هل &quot;الصور&quot; بوق أم &quot;ألبوم&quot; كوني؟ إعادة تعريف جذرية ليوم القيامة</span><time>1:10:02</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/hSN2Hii_s0Q/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">نظرية الأمانة<small>6 حلقات · كانون الثاني 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%86%D8%B8%D8%B1%D9%8A%D8%A7%D8%AA%20%7C%20%D9%86%D8%B8%D8%B1%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D9%86%D8%A9"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=jXsWpr-XpiQ&amp;list=PLUBnhm0hVLQM" data-v="jXsWpr-XpiQ" data-l="PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><b>87</b><span>وهم المركزية: هل خُلقت السماوات والأرض لأجل الإنسان؟</span><time>50:14</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=hSN2Hii_s0Q&amp;list=PLUBnhm0hVLQM" data-v="hSN2Hii_s0Q" data-l="PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><b>88</b><span>لماذا حمل آدم الأمانة؟ نظرية الخيار الاضطراري لاستعادة الجنة</span><time>40:45</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=3M-c1JzmSzM&amp;list=PLUBnhm0hVLQM" data-v="3M-c1JzmSzM" data-l="PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><b>89</b><span>افتراء جريء في العقيدة: الله نفى &quot;الضُر&quot; ولم ينفِ &quot;النفع&quot;</span><time>40:54</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=g2lMyAey3H8&amp;list=PLUBnhm0hVLQM" data-v="g2lMyAey3H8" data-l="PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><b>90</b><span>من النفس المسواة إلى النفس الملهمة: الثمن الكوني لقبول آدم للأمانة</span><time>53:10</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=jPb4eQZeD1o&amp;list=PLUBnhm0hVLQM" data-v="jPb4eQZeD1o" data-l="PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><b>91</b><span>الفرق الجوهري بين &quot;الجعل&quot; المفاجئ و&quot;الإنشاء&quot; التدريجي في الخلق</span><time>59:51</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=Hto_UZ4kRoo&amp;list=PLUBnhm0hVLQM" data-v="Hto_UZ4kRoo" data-l="PLUBnhm0hVLQM" target="_blank" rel="noopener noreferrer"><b>92</b><span>لماذا خص القرآن آدم بالتوبة دون زوجه؟ الفرق بين الظالم والظلوم</span><time>44:45</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/qdlfCzkxVKw/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">فقه الصيام وليلة القدر<small>9 حلقات · شباط 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%B5%D9%8A%D8%A7%D9%85"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=PMQeXitjPco&amp;list=PLdzxn5IHPnZo" data-v="PMQeXitjPco" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>93</b><span>هل فُرض الصيام لمعالجة &quot;خلل&quot; الهبوط؟ إعادة قراءة في نشأة القوانين الإلهية</span><time>45:47</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=b1iU1HXzCS8&amp;list=PLdzxn5IHPnZo" data-v="b1iU1HXzCS8" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>94</b><span>هل الصيام إلزامي للنساء؟ رؤية لغوية مغايرة مع د. رشيد الجراح</span><time>39:17</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=aucLkJtbCB4&amp;list=PLdzxn5IHPnZo" data-v="aucLkJtbCB4" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>95</b><span>سر الطيور في تحديد الصيام والفرق الجوهري بين الإكمال والتمام</span><time>37:47</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=ZaghHXQsrno&amp;list=PLdzxn5IHPnZo" data-v="ZaghHXQsrno" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>96</b><span>لماذا لم يُفرض الصيام على النساء؟ قراءة جديدة لمفهوم الرفث</span><time>38:33</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=dYrw07Ds9FQ&amp;list=PLdzxn5IHPnZo" data-v="dYrw07Ds9FQ" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>98</b><span>هندسة ليلة القدر: التحول من الوحي الرمزي إلى اللسان العربي المبين</span><time>41:27</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=qdlfCzkxVKw&amp;list=PLdzxn5IHPnZo" data-v="qdlfCzkxVKw" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>97</b><span>ليلة القدر خير من ألف شهر: المعادلة الرياضية المفقودة</span><time>30:39</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=l6LVhFd_86g&amp;list=PLdzxn5IHPnZo" data-v="l6LVhFd_86g" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>99</b><span>&quot;سلام هي حتى مطلع الفجر&quot;: إعادة تعريف الزمن في النص القرآني</span><time>54:18</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=PhLwltzn1SM&amp;list=PLdzxn5IHPnZo" data-v="PhLwltzn1SM" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>100</b><span>ليلة القدر: هل تتحرك حول الأرض أم هي ثابتة في وادي طوى؟</span><time>43:55</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=6F1H-ckO-lw&amp;list=PLdzxn5IHPnZo" data-v="6F1H-ckO-lw" data-l="PLdzxn5IHPnZo" target="_blank" rel="noopener noreferrer"><b>101</b><span>من لباس التقوى إلى المارج من نار: الكيمياء الخفية وراء فريضة الصيام</span><time>43:13</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/PWsOo7bAoA4/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">فقه الصلاة: لماذا نصلي خمس مرات؟<small>16 حلقة · شباط – نيسان 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><p>هذا التسجيل الجديد، وقراءة أقدم (2025) لثلاث مقالات في أسفل الصفحة.</p><a href="https://www.youtube.com/playlist?list=PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=PWsOo7bAoA4&amp;list=PLCkvA8h9PfjY" data-v="PWsOo7bAoA4" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>102</b><span>هل تفاصيل الصلاة الخمس وركعاتها موجودة حقاً في القرآن الكريم؟</span><time>53:31</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=nsihlnVYCmM&amp;list=PLCkvA8h9PfjY" data-v="nsihlnVYCmM" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>103</b><span>كيف حدد القرآن الكريم أوقات الصلوات الخمس بالتفصيل ودون روايات؟</span><time>53:24</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=HhgWuvj2QfE&amp;list=PLCkvA8h9PfjY" data-v="HhgWuvj2QfE" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>104</b><span>هل صلاة المغرب هي &quot;الصلاة الوسطى&quot;؟ تحليل لغوي يقلب الموازين</span><time>1:04:50</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=YpT-AuBIw7Q&amp;list=PLCkvA8h9PfjY" data-v="YpT-AuBIw7Q" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>105</b><span>هل يدفع تارك الصلاة الجزية بدلاً من الزكاة؟ طرح قرآني جريء</span><time>45:30</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=yV-IDnpi034&amp;list=PLCkvA8h9PfjY" data-v="yV-IDnpi034" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>106</b><span>مواقيت الصلاة/استحالة الجمع والقضاء/نور الوضوء/حقيقة التيمم</span><time>59:30</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=EuJ3OiULU3I&amp;list=PLCkvA8h9PfjY" data-v="EuJ3OiULU3I" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>107</b><span>متى ينزع لباس التقوى أمام الشياطين؟ القراءة القرآنية الغائبة لسر الجنابة</span><time>51:45</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=smnltrsOyRs&amp;list=PLCkvA8h9PfjY" data-v="smnltrsOyRs" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>108</b><span>الفرق بين اللمس والملامسة /الانضباط الذاتي في الصلاة/فهم جديد للشفاعة</span><time>55:29</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=2ShlLBMtfOg&amp;list=PLCkvA8h9PfjY" data-v="2ShlLBMtfOg" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>109</b><span>صلاة السنة / التسبيح بحمد الرب / هل تراجعت الفرائض وارتفعت السنن؟</span><time>39:08</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=3sPJ8ynjAT0&amp;list=PLCkvA8h9PfjY" data-v="3sPJ8ynjAT0" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>110</b><span>تفكيك مفاهيمي عميق: الفريضة كحق لله والتسبيح كأداة لاستجابة الدعاء!</span><time>1:07:16</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=lacSPUa-PYI&amp;list=PLCkvA8h9PfjY" data-v="lacSPUa-PYI" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>111</b><span>الصلاة المفقودة وكيف استعادها التنزيل: تحليل استنباطي قرآني دقيق جداً</span><time>1:08:00</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=X8L7v7XD8L0&amp;list=PLCkvA8h9PfjY" data-v="X8L7v7XD8L0" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>112</b><span>الدلالات العميقة والتحليل اللغوي لحركات الصلاة والتكبير</span><time>43:44</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=k0JSn3264AI&amp;list=PLCkvA8h9PfjY" data-v="k0JSn3264AI" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>113</b><span>أغلال الأعناق / سجود الملائكة والنجم والشجر / القاء ألواح موسى وكرسي سليمان</span><time>1:13:30</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=lwljYbsjsKY&amp;list=PLCkvA8h9PfjY" data-v="lwljYbsjsKY" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>114</b><span>المنهج القرآني لاختيار الطريقة الإلهية الأكمل لإقرار التوحيد في الصلاة</span><time>1:03:49</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=PFZnw5vcYyA&amp;list=PLCkvA8h9PfjY" data-v="PFZnw5vcYyA" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>115</b><span>&quot;إنما يريد الله&quot;.. الصلاة الإبراهيمية كمحاولة لنفاذ القول المؤجل</span><time>50:32</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=oeqPISjzSyQ&amp;list=PLCkvA8h9PfjY" data-v="oeqPISjzSyQ" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>116</b><span>الحرف الذي قسم الأمة: أسرار تاريخية في تغيير نص الصلاة الإبراهيمية</span><time>47:45</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=DwCCABGoqXc&amp;list=PLCkvA8h9PfjY" data-v="DwCCABGoqXc" data-l="PLCkvA8h9PfjY" target="_blank" rel="noopener noreferrer"><b>117</b><span>الصلاة بالقرآن/معادلات الركعات/فقه النهار والليل/مفهوم الحديث الحقيقي</span><time>1:29:38</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/YBpfOSJthDk/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">فقه الزكاة والربا والدَّين<small>19 حلقة · نيسان – أيار 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%B2%D9%83%D8%A7%D8%A9"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=RpRXgjn3hSU&amp;list=PLPm-TPj2pHgk" data-v="RpRXgjn3hSU" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>118</b><span>أسرار التلازم القرآني العجيب بين إقامة الصلاة والزكاة</span><time>52:19</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=_tvUkYan-4M&amp;list=PLPm-TPj2pHgk" data-v="_tvUkYan-4M" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>119</b><span>التفسير الصادم: كيف يتحول فعل الخير إلى أذى يبطل الصدقة؟</span><time>56:14</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=rPgbTljUbfE&amp;list=PLPm-TPj2pHgk" data-v="rPgbTljUbfE" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>120</b><span>أذى الصدقات/الزكاة والقسط/العدل وحق التوزيع للجميع/تحريم الخصخصة المجتمعية</span><time>1:21:39</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=YBpfOSJthDk&amp;list=PLPm-TPj2pHgk" data-v="YBpfOSJthDk" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>121</b><span>هل تدفع الزكاة مرة واحدة ؟ رؤية اقتصادية تنسف المألوف</span><time>1:02:18</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=rpbIE8ZJnsM&amp;list=PLPm-TPj2pHgk" data-v="rpbIE8ZJnsM" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>122</b><span>الاقتصاد القرآني: ولاية الدولة للزكاة/حصاد التجارة/الأسعار/رؤوس الأموال</span><time>49:36</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=Jbw3sgRh1UA&amp;list=PLPm-TPj2pHgk" data-v="Jbw3sgRh1UA" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>123</b><span>من يتحمل إثم الربا حقاً؟ نظرة مغايرة للسائد بين الدائن والمدين</span><time>1:01:35</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=OldhCW4UTzk&amp;list=PLPm-TPj2pHgk" data-v="OldhCW4UTzk" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>124</b><span>كيف تحمي التوبة والزكاة المجتمع من &quot;سُعار&quot; الربا؟</span><time>59:50</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=NqwvgOlChUo&amp;list=PLPm-TPj2pHgk" data-v="NqwvgOlChUo" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>125</b><span>كيف يمكن أن يتحول التاجر العادي في لحظة إلى ممارس للفكر الربوي؟</span><time>45:28</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=wSUdi6wFg2Y&amp;list=PLPm-TPj2pHgk" data-v="wSUdi6wFg2Y" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>126</b><span>هل استغلال &quot;تعطيش السوق&quot; يُعد رباً شرعياً صريحاً؟ تحليل قرآني</span><time>1:11:40</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=D1QLy6EGpvk&amp;list=PLPm-TPj2pHgk" data-v="D1QLy6EGpvk" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>127</b><span>الاحتكار/ المجاز/ بسط اليد/ العفو/ الفرق بين خيرُُ وخيراً</span><time>54:33</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=VcZ5OTFmYO8&amp;list=PLPm-TPj2pHgk" data-v="VcZ5OTFmYO8" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>128</b><span>الشعرة الفاصلة بين الدّين الحلال والربا المحرم</span><time>39:17</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=pubxeY7o-U4&amp;list=PLPm-TPj2pHgk" data-v="pubxeY7o-U4" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>129</b><span>دور كاتب العدل في الأسواق القرآنية والفرق بين الشاهد والشهيد</span><time>50:45</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=KZg5L5177iY&amp;list=PLPm-TPj2pHgk" data-v="KZg5L5177iY" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>130</b><span>الجدار الفاصل بين الدين والتجارة وأكل الربا.. حوار مفصل</span><time>1:08:37</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=U3sqTmnSYmw&amp;list=PLPm-TPj2pHgk" data-v="U3sqTmnSYmw" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>131</b><span>العدل الإلهي وحرية الإرادة: كيف تختلف مسببات الضلال بين الرجل والمرأة؟</span><time>55:00</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=8rinN8IiKXg&amp;list=PLPm-TPj2pHgk" data-v="8rinN8IiKXg" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>132</b><span>متى تُسلب المرأة قرارها لتقع في الضلال؟ الطرح الأكثر جُرأة للقرآن</span><time>58:13</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=_ffBvuq9CAs&amp;list=PLPm-TPj2pHgk" data-v="_ffBvuq9CAs" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>133</b><span>الذهب كدرع واقٍ: كيف يحصن المعدن النفيس النفس من وساوس الجن؟</span><time>50:01</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=86qxubyIc-E&amp;list=PLPm-TPj2pHgk" data-v="86qxubyIc-E" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>134</b><span>سيكولوجيا الذهب للمرأة / دور ولي العروس في المهر / فقه الدين والوصية</span><time>56:43</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=4eeIAntvH_w&amp;list=PLPm-TPj2pHgk" data-v="4eeIAntvH_w" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>135</b><span>كيف يُعتبر المهر المؤجل خط الدفاع الأخير لحماية ميراث العائلة؟</span><time>1:05:34</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=WKZbBLitku4&amp;list=PLPm-TPj2pHgk" data-v="WKZbBLitku4" data-l="PLPm-TPj2pHgk" target="_blank" rel="noopener noreferrer"><b>136</b><span>الملاذ الآمن من التضخم: منهج مبتكر لتوثيق الدين والميراث الأسري</span><time>57:05</time></a></li>
+      </ol>
+    </details>
+    <details class="lv-st">
+      <summary><img src="https://i.ytimg.com/vi/lYnkg5T6Dbo/mqdefault.jpg" width="112" height="63" alt="" loading="lazy" decoding="async"><span class="lv-st-t">فقه الحج<small>19 حلقة · أيار 2026</small></span><span class="material-symbols-outlined" aria-hidden="true" style="font-size:22px">expand_more</span></summary>
+      <div class="lv-in"><a href="https://www.youtube.com/playlist?list=PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">playlist_play</span> القائمة على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%AD%D8%AC"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      <ol>
+        <li><a href="https://www.youtube.com/watch?v=lYnkg5T6Dbo&amp;list=PLLEJ8FslwC_0" data-v="lYnkg5T6Dbo" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>137</b><span>التشريف وليس التكليف: نظرة أعمق لمعنى &quot;الناس&quot; وموقع النساء من الحج</span><time>59:57</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=OUNykIr8rQM&amp;list=PLLEJ8FslwC_0" data-v="OUNykIr8rQM" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>138</b><span>هل سقط حق التكليف بالحج عن النساء وفُرض على الرجال حصراً؟</span><time>42:23</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=SrLdZJeGwkk&amp;list=PLLEJ8FslwC_0" data-v="SrLdZJeGwkk" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>139</b><span>الكعبة والمسجد الحرام:تفصيل قرآني يلغي تكليف المرأة بشعائر الطواف وحلق الرأس</span><time>51:01</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=xx32mbMFXsI&amp;list=PLLEJ8FslwC_0" data-v="xx32mbMFXsI" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>140</b><span>الحج أشهر معلومات&quot;.. التفكيك اللغوي المذهل للزمن الشمسي والقمري في القرآن</span><time>48:45</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=RYvc2cpv3dA&amp;list=PLLEJ8FslwC_0" data-v="RYvc2cpv3dA" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>141</b><span>&quot;الأهلة&quot; هي أبواب الكعبة المشرفة وليست أطواراً للقمر!</span><time>55:35</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=cPL7Ibgkn8k&amp;list=PLLEJ8FslwC_0" data-v="cPL7Ibgkn8k" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>142</b><span>جغرافية مدين: كيف حدد موسى موقع الميقات لـ 40 ليلة؟</span><time>49:43</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=NOMS4rmwtGQ&amp;list=PLLEJ8FslwC_0" data-v="NOMS4rmwtGQ" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>143</b><span>التحليل الجغرافي لمواطن الأنبياء: من مدين إلى الأرض المقدسة</span><time>47:57</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=MbSeahRBvIM&amp;list=PLLEJ8FslwC_0" data-v="MbSeahRBvIM" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>144</b><span>لغز أصحاب الأيكة • رفع قواعد البيت • سر السقف المرفوع</span><time>48:11</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=tNVQ1EkSkOY&amp;list=PLLEJ8FslwC_0" data-v="tNVQ1EkSkOY" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>145</b><span>الصراط والسبيل: أين يقعد إبليس وكيف ننجو من عقبة الطريق؟</span><time>47:08</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=BWyweh7IpC8&amp;list=PLLEJ8FslwC_0" data-v="BWyweh7IpC8" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>146</b><span>الأعراب وصد البيت الحرام • حقيقة النبي الأمي • أسرار الحج</span><time>58:35</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=njabtA6_p0I&amp;list=PLLEJ8FslwC_0" data-v="njabtA6_p0I" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>147</b><span>حقيقة الاستطاعة للحج • أجر الحج للمحصر من بيته • أسرار الأضحية • طهارة البيت</span><time>40:59</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=UKVyXPj3404&amp;list=PLLEJ8FslwC_0" data-v="UKVyXPj3404" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>148</b><span>يوم الحج الأكبر: هل هو موعد التجلي الإلهي السنوي على جبل عرفات؟</span><time>42:21</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=SYdcQKpSjz0&amp;list=PLLEJ8FslwC_0" data-v="SYdcQKpSjz0" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>149</b><span>التمتع ليس للعمرة! لماذا ارتبط هذا المفهوم بالنساء في القرآن؟</span><time>39:57</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=FDgDa9UJji8&amp;list=PLLEJ8FslwC_0" data-v="FDgDa9UJji8" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>150</b><span>الأصنام والتماثيل • قواعد الكعبة • سقوط السماء كسفاً • سر دعاء إبراهيم</span><time>36:38</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=3qPLwIGHl4Q&amp;list=PLLEJ8FslwC_0" data-v="3qPLwIGHl4Q" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>151</b><span>لغز سورة الفيل • مفهوم الكيد القرآني • الميزان الكوني وقوم شعيب</span><time>45:38</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=0i9aVhDiRSg&amp;list=PLLEJ8FslwC_0" data-v="0i9aVhDiRSg" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>152</b><span>الميزان الكوني • كيد أصحاب الفيل / الحج والعمرة للرجال والنساء</span><time>37:51</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=gN069-9Qjf4&amp;list=PLLEJ8FslwC_0" data-v="gN069-9Qjf4" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>153</b><span>وادي غير ذي زرع • الحجر الأسود وبوابة الملكوت • ميزان السماء</span><time>51:06</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=8q8Aw4MsVNI&amp;list=PLLEJ8FslwC_0" data-v="8q8Aw4MsVNI" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>154</b><span>المناسك والشعائر • دلالة البدن وصواف • فلسفة الحج الدنيوية</span><time>44:29</time></a></li>
+        <li><a href="https://www.youtube.com/watch?v=sL1Zy9-d6QI&amp;list=PLLEJ8FslwC_0" data-v="sL1Zy9-d6QI" data-l="PLLEJ8FslwC_0" target="_blank" rel="noopener noreferrer"><b>155</b><span>الأضحية والكوثر • العطاء والاتيان • هجر الأعراب للقرآن</span><time>51:30</time></a></li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- 3. القصص والتسجيلات الأقدم -->
+  <section>
+    <h2>قصص الأنبياء</h2>
+    <p class="lv-sub">نوح وداوود والسامري بصوت الدكتور، و«كيف تم خلق عيسى» بصوت مصطفى عيسى. شاهدها هنا، أو اقرأ مقالاتها.</p>
+    <div class="lv-grid lv-4">
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUIpm8NaSF5Qz8XoSGWW8ITK" data-v="YB7tsg1iOv8" data-l="PLA9M0C4OkMUIpm8NaSF5Qz8XoSGWW8ITK" data-t="قصة داوود" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة قصة داوود"><img src="https://i.ytimg.com/vi/YB7tsg1iOv8/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">24 حلقة</span></a>
+        <h3>قصة داوود</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUIpm8NaSF5Qz8XoSGWW8ITK" data-v="YB7tsg1iOv8" data-l="PLA9M0C4OkMUIpm8NaSF5Qz8XoSGWW8ITK" data-t="قصة داوود" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%7C%20%D9%82%D8%B5%D8%A9%20%D8%AF%D8%A7%D9%88%D9%88%D8%AF"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUKSQly9PWkRLx5H2-l3zpVc" data-v="xOximPTN6sc" data-l="PLA9M0C4OkMUKSQly9PWkRLx5H2-l3zpVc" data-t="قصة نوح" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة قصة نوح"><img src="https://i.ytimg.com/vi/xOximPTN6sc/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">8 حلقات</span></a>
+        <h3>قصة نوح</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUKSQly9PWkRLx5H2-l3zpVc" data-v="xOximPTN6sc" data-l="PLA9M0C4OkMUKSQly9PWkRLx5H2-l3zpVc" data-t="قصة نوح" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%7C%20%D9%82%D8%B5%D8%A9%20%D9%86%D9%88%D8%AD"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUJRRwn7FLLEHpS4jUPICeYr" data-v="aVxoDemrlLk" data-l="PLA9M0C4OkMUJRRwn7FLLEHpS4jUPICeYr" data-t="قصة السامري" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة قصة السامري"><img src="https://i.ytimg.com/vi/aVxoDemrlLk/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">4 حلقات</span></a>
+        <h3>قصة السامري</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUJRRwn7FLLEHpS4jUPICeYr" data-v="aVxoDemrlLk" data-l="PLA9M0C4OkMUJRRwn7FLLEHpS4jUPICeYr" data-t="قصة السامري" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%7C%20%D9%82%D8%B5%D8%A9%20%D8%A7%D9%84%D8%B3%D8%A7%D9%85%D8%B1%D9%8A"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUJ1vzOMmjwRPIIwPI1jp6wg" data-v="LXEEBiFvXlQ" data-l="PLA9M0C4OkMUJ1vzOMmjwRPIIwPI1jp6wg" data-t="كيف تم خلق عيسى" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة كيف تم خلق عيسى"><img src="https://i.ytimg.com/vi/LXEEBiFvXlQ/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">5 حلقات</span></a>
+        <h3>كيف تم خلق عيسى</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUJ1vzOMmjwRPIIwPI1jp6wg" data-v="LXEEBiFvXlQ" data-l="PLA9M0C4OkMUJ1vzOMmjwRPIIwPI1jp6wg" data-t="كيف تم خلق عيسى" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%7C%20%D9%82%D8%B5%D8%A9%20%D8%B9%D9%8A%D8%B3%D9%89"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+    </div>
+  </section>
+  <section>
+    <h2>التسجيلات الأقدم</h2>
+    <p class="lv-sub">موضوعات سجّلها الدكتور قديماً ثم أعاد تسجيلها في الشبكة العنكبوتية.</p>
+    <div class="lv-grid">
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMULZITqRJUUo-yXZ0NVRZgj1" data-v="MvIidM1aGwQ" data-l="PLA9M0C4OkMULZITqRJUUo-yXZ0NVRZgj1" data-t="قضايا المرأة" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة قضايا المرأة"><img src="https://i.ytimg.com/vi/MvIidM1aGwQ/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">9 حلقات</span></a>
+        <h3>قضايا المرأة <small>تسجيل 2020</small></h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMULZITqRJUUo-yXZ0NVRZgj1" data-v="MvIidM1aGwQ" data-l="PLA9M0C4OkMULZITqRJUUo-yXZ0NVRZgj1" data-t="قضايا المرأة" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%20%7C%20%D8%AC%D8%AF%D9%84%D9%8A%D8%A9%20%D8%A7%D9%84%D8%B0%D9%83%D8%B1%20%D9%88%D8%A7%D9%84%D8%A7%D9%86%D8%AB%D9%89"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUIAzg4v1jXK5q5oWkxgMA5V" data-v="tb8Z0wtgCO8" data-l="PLA9M0C4OkMUIAzg4v1jXK5q5oWkxgMA5V" data-t="ماذا ستفعل النساء في الجنة" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة ماذا ستفعل النساء في الجنة"><img src="https://i.ytimg.com/vi/tb8Z0wtgCO8/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">4 حلقات</span></a>
+        <h3>ماذا ستفعل النساء في الجنة <small>تسجيل 2021</small></h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMUIAzg4v1jXK5q5oWkxgMA5V" data-v="tb8Z0wtgCO8" data-l="PLA9M0C4OkMUIAzg4v1jXK5q5oWkxgMA5V" data-t="ماذا ستفعل النساء في الجنة" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%85%D8%AC%D8%AA%D9%85%D8%B9%20%7C%20%D9%85%D8%A7%D8%B0%D8%A7%20%D8%B3%D8%AA%D9%81%D8%B9%D9%84%20%D8%A7%D9%84%D9%86%D8%B3%D8%A7%D8%A1%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AC%D9%86%D8%A9"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLA9M0C4OkMULPTdRjME4913jmCtnYMreD" data-v="JmBzV4HWPFo" data-l="PLA9M0C4OkMULPTdRjME4913jmCtnYMreD" data-t="لماذا نصلي خمس مرات؟" target="_blank" rel="noopener noreferrer" aria-label="تشغيل سلسلة لماذا نصلي خمس مرات؟"><img src="https://i.ytimg.com/vi/JmBzV4HWPFo/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">3 حلقات</span></a>
+        <h3>لماذا نصلي خمس مرات؟ <small>قراءة زكريا مصباح 2025</small></h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLA9M0C4OkMULPTdRjME4913jmCtnYMreD" data-v="JmBzV4HWPFo" data-l="PLA9M0C4OkMULPTdRjME4913jmCtnYMreD" data-t="لماذا نصلي خمس مرات؟" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">play_arrow</span> شاهد</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 4. للمنتسبين -->
+  <section class="lv-mem">
+    <h2><span class="material-symbols-outlined" aria-hidden="true" style="font-size:20px">lock</span> أحدث السلاسل للمنتسبين</h2>
+    <p class="lv-sub">الانتساب للقناة يدعم استمرار هذا العمل، ويفتح تسجيلات الحلقات الأحدث.</p>
+    <div class="lv-grid lv-4">
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLLLbhmHqx7lw" target="_blank" rel="noopener noreferrer" aria-label="صلاة الاستسقاء على يوتيوب"><img src="https://i.ytimg.com/vi/hNTIy6oENxw/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">5 حلقات</span></a>
+        <h3>صلاة الاستسقاء</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLLLbhmHqx7lw" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">lock</span> على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%81%D9%82%D9%87%20%D8%A7%D9%84%D8%AF%D8%B9%D8%A7%D8%A1"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLDNasDSjozOM" target="_blank" rel="noopener noreferrer" aria-label="ما يؤكل وما لا يؤكل على يوتيوب"><img src="https://i.ytimg.com/vi/XAorf_ZHeFQ/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">7 حلقات</span></a>
+        <h3>ما يؤكل وما لا يؤكل</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLDNasDSjozOM" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">lock</span> على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%81%D9%82%D9%87%20%7C%20%D9%85%D8%A7%20%D9%8A%D8%A4%D9%83%D9%84%20%D9%88%20%D9%85%D8%A7%20%D9%84%D8%A7%20%D9%8A%D8%A4%D9%83%D9%84"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLah7s3Bzc4KU" target="_blank" rel="noopener noreferrer" aria-label="ماذا كُتب في الزبور؟ على يوتيوب"><img src="https://i.ytimg.com/vi/awjKLnT1hkE/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">12 حلقة</span></a>
+        <h3>ماذا كُتب في الزبور؟</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLah7s3Bzc4KU" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">lock</span> على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A7%D8%AA%20%7C%20%D9%85%D8%A7%D8%B0%D8%A7%20%D9%83%D8%AA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B2%D8%A8%D9%88%D8%B1%20%D8%9F"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+      <article class="lv-card">
+        <a class="lv-th" href="https://www.youtube.com/playlist?list=PLC2Cj0sEjHC0" target="_blank" rel="noopener noreferrer" aria-label="قصة نبي الله لوط على يوتيوب"><img src="https://i.ytimg.com/vi/6K-Ho7eUH80/mqdefault.jpg" width="320" height="180" alt="" loading="lazy" decoding="async"><span class="lv-c">14 حلقة</span></a>
+        <h3>قصة نبي الله لوط</h3>
+        <div class="lv-row"><a href="https://www.youtube.com/playlist?list=PLC2Cj0sEjHC0" target="_blank" rel="noopener noreferrer"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">lock</span> على يوتيوب</a><a href="/search/label/%D8%A7%D9%84%D9%82%D8%B5%D8%B5%20%7C%20%D9%82%D8%B5%D8%A9%20%D9%86%D8%A8%D9%8A%20%D8%A7%D9%84%D9%84%D9%87%20%D9%84%D9%88%D8%B7"><span class="material-symbols-outlined" aria-hidden="true" style="font-size:18px">menu_book</span> اقرأ المقالات</a></div>
+      </article>
+    </div>
+    <a class="lv-b main" href="https://www.youtube.com/channel/UCL_kq2cT_gEY-6t220a2j2Q/join" target="_blank" rel="noopener noreferrer">صفحة الانتساب</a>
+  </section>
+
+  <!-- 5. روابط ثابتة -->
+  <nav class="lv-end" aria-label="روابط إضافية">
+    <a href="https://www.youtube.com/@DrRasheed-official-channel" target="_blank" rel="noopener noreferrer"><strong>القناة الرسمية على يوتيوب</strong><span>كل المحاضرات والبثوث السابقة</span></a>
+    <a href="/p/books.html"><strong>المكتبة المجانية</strong><span>لمن يفضل القراءة</span></a>
+  </nav>
+</div>
+<script>
+//<![CDATA[
+(function () {
+  var P = document.getElementById('lv-player'), now = document.getElementById('lv-now'), KEY = 'lv_last';
+  if (!P) return;
+  function play(v, l, label) {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + v + '?list=' + l + '&autoplay=1&rel=0';
+    f.title = label; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+    P.textContent = ''; P.appendChild(f); now.textContent = label;
+    P.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    try { localStorage.setItem(KEY, JSON.stringify([v, l, label])); } catch (e) {}
+    document.querySelectorAll('.lv a.on').forEach(function (a) { a.classList.remove('on'); });
+    var on = document.querySelector('.lv-st a[data-v="' + v + '"]'); if (on) on.classList.add('on');
+  }
+  function name(a) { var n = a.querySelector('b'); return a.dataset.t ? 'سلسلة ' + a.dataset.t : n ? 'الحلقة ' + n.textContent + ': ' + a.querySelector('span').textContent : a.dataset.n || 'الحلقة 1'; }
+  document.querySelector('.lv').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-v]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); play(a.dataset.v, a.dataset.l, name(a));
+  });
+  try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && /^[\w-]{11}$/.test(s[0]) && /^[\w-]+$/.test(s[1])) { var b = P.querySelector('.lv-face'); b.dataset.v = s[0]; b.dataset.l = s[1]; b.dataset.n = s[2]; b.setAttribute('aria-label', 'تابع ' + s[2]); b.querySelector('img').src = 'https://i.ytimg.com/vi/' + s[0] + '/hqdefault.jpg'; now.textContent = 'تابع: ' + s[2]; } } catch (e) {}
+  function norm(t) { return t.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').toLowerCase(); }
+  document.getElementById('lv-q').addEventListener('input', function () {
+    var q = norm(this.value.trim()), any = false;
+    document.querySelectorAll('.lv-st').forEach(function (d) {
+      var hit = 0, head = q && norm(d.querySelector('.lv-st-t').textContent).indexOf(q) > -1;
+      d.querySelectorAll('li').forEach(function (li) { var ok = !q || head || norm(li.textContent).indexOf(q) > -1; li.hidden = !ok; if (ok) hit++; });
+      d.hidden = !hit; d.open = !!q && hit > 0; if (hit) any = true;
+    });
+    document.getElementById('lv-none').hidden = any;
+  });
+})();
+//]]>
+</script>
