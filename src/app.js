@@ -1,6 +1,7 @@
 (function () {
 'use strict';
 var $ = function (i) { return document.getElementById(i); }, all = function (q, r) { return [].slice.call((r || document).querySelectorAll(q)); };
+// BLOG is only the name under which reading marks are saved, the same one the offline file uses. Nothing is loaded from there.
 var BLOG = 'https://dr-rasheed.blogspot.com', KEY = 'dr_rasheed_offline_reader_v1', root = document.documentElement;
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
 var base = (document.currentScript.src.split('?')[1] || '');
@@ -23,6 +24,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); canSave = 
 function change(f) { var k; try { k = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} if (k) { S.items = []; S.pos = {}; S.read = {}; S.fav = {}; S.recent = []; take(k); } f(); save(); }
 var path = function (u) { return u.replace(/^https?:\/\/[^\/]+/, ''); };
 var tT; function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+window.showToast = toast; // the certificate and support pages call it by this name
 function copy(t, m) {
   var old = function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove(); toast(ok ? m || 'نُسخ' : 'تعذر النسخ'); };
   return navigator.clipboard ? navigator.clipboard.writeText(t).then(function () { toast(m || 'نُسخ'); }, old) : Promise.resolve(old());
@@ -69,7 +71,7 @@ if ($('tf')) { var items = all('.idx .rows a').map(function (a) { return [a.pare
 /* ---------- article ---------- */
 var art = document.querySelector('.read'), body = $('body');
 if (art && body) {
-  var U = BLOG + art.dataset.u, T = art.dataset.t, doi = art.dataset.doi, bar = document.querySelector('.ribbon i'), heads = all('.toc a').map(function (a) { return [$(decodeURIComponent(a.hash.slice(1))), a]; }).filter(function (x) { return x[0]; }), last = 0, on;
+  var U = BLOG + art.dataset.u, HERE = location.origin + art.dataset.u, T = art.dataset.t, doi = art.dataset.doi, bar = document.querySelector('.ribbon i'), heads = all('.toc a').map(function (a) { return [$(decodeURIComponent(a.hash.slice(1))), a]; }).filter(function (x) { return x[0]; }), last = 0, on;
   var ratio = function () { var r = body.getBoundingClientRect(); return Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height)); };
   var tick = function () {
     var p = ratio(); if (bar) bar.style.setProperty('--p', (p > .01 ? Math.max(20, p * (innerHeight - 90)) : 0).toFixed(0) + 'px');
@@ -84,7 +86,7 @@ if (art && body) {
   }
   var fav = function () { ['fav', 'fav2'].forEach(function (i) { if ($(i)) $(i).setAttribute('aria-pressed', !!S.fav[U]); }); $('fav').querySelector('span').textContent = S.fav[U] ? 'في المفضلة' : 'أضفها للمفضلة'; }; fav();
   ['fav', 'fav2'].forEach(function (i) { $(i).onclick = function () { change(function () { if (S.fav[U]) delete S.fav[U]; else S.fav[U] = 1; }); fav(); toast(!canSave ? 'هذا المتصفح لا يحفظ' : S.fav[U] ? 'أُضيفت إلى مكتبتي' : 'أُزيلت من المفضلة'); }; });
-  $('cite').onclick = function () { copy('الجراح، رشيد. ' + T + '. ' + (doi ? 'https://doi.org/' + doi : U), 'نُسخ التوثيق'); }; $('totop').onclick = function () { scrollTo(0, 0); };
+  $('cite').onclick = function () { copy('الجراح، رشيد. ' + T + '. ' + (doi ? 'https://doi.org/' + doi : HERE), 'نُسخ التوثيق'); }; $('totop').onclick = function () { scrollTo(0, 0); };
 
   // a verse opens the other articles that speak of it
   var AY; body.addEventListener('click', function (e) {
@@ -113,7 +115,7 @@ if (art && body) {
   var bar2 = function (on) { if (!on) { if (box) box.hidden = true; pick = null; return; } if (!box) { box = document.createElement('div'); box.id = 'pick'; box.setAttribute('role', 'toolbar'); box.setAttribute('aria-label', 'تظليل وملاحظة'); box.innerHTML = [['yellow', '#f6e3a4', 'أصفر'], ['green', '#a9dcb9', 'أخضر'], ['blue', '#a9cdf0', 'أزرق']].map(function (c) { return '<button type="button" data-c="' + c[0] + '" aria-label="ظلّل ' + c[2] + '"><i style="background:' + c[1] + '"></i></button>'; }).join('') + '<button type="button" data-c="note">ملاحظة</button><button type="button" data-c="copy">نسخ مع المصدر</button>'; document.body.appendChild(box); box.addEventListener('pointerdown', function (e) { e.preventDefault(); }); box.onclick = function (e) { var b = e.target.closest('[data-c]'); if (b && pick) add(b.dataset.c); }; } box.hidden = false; };
   document.addEventListener('selectionchange', function () { var s = getSelection(); if (!s.rangeCount || s.isCollapsed || !body.contains(s.getRangeAt(0).commonAncestorContainer) || s.toString().trim().length < 2) return bar2(0); var r = s.getRangeAt(0), pre = document.createRange(); pre.setStart(body, 0); pre.setEnd(r.startContainer, r.startOffset); pick = { q: s.toString().trim(), pre: pre }; bar2(1); });
   var add = function (c) {
-    var p = pick; if (c === 'copy') { copy('«' + p.q + '»\nأ.د. رشيد الجراح، ' + T + '\n' + U, 'نُسخ الاقتباس مع مصدره'); getSelection().removeAllRanges(); return; }
+    var p = pick; if (c === 'copy') { copy('«' + p.q + '»\nأ.د. رشيد الجراح، ' + T + '\n' + HERE, 'نُسخ الاقتباس مع مصدره'); getSelection().removeAllRanges(); return; }
     var q = tight(p.q), t = tight(p.pre.toString()).length, f = nodes().s, k = 0; for (var z = f.indexOf(q); z >= 0 && z < t; z = f.indexOf(q, z + 1)) k++;
     var n = new Date(), x = { id: 'h_' + Date.now(), pk: U, pt: T, q: p.q, n: '', c: c === 'note' ? 'yellow' : c, k: k, ts: new Date(n - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 16).replace('T', ' ') };
     change(function () { S.items.unshift(x); }); getSelection().removeAllRanges(); draw(); if (c === 'note') note(x.id, draw); else toast(canSave ? 'حُفظ التظليل' : 'هذا المتصفح لا يحفظ');
@@ -191,5 +193,13 @@ if ($('sform')) {
   vocab().catch(function () {});
 }
 document.addEventListener('keydown', function (e) { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(e.target.nodeName) && !e.ctrlKey) { e.preventDefault(); if ($('sq')) $('sq').focus(); else location.href = '/p/search.html'; } });
+/* ---------- the site's own reader counter (tools/stats): page, where from, minutes read; no cookies, nothing about the person ---------- */
+if (location.hostname === 'dr-rasheed.github.io' && navigator.sendBeacon) {
+  var tell = function (o) { navigator.sendBeacon('https://mawsooa.rasheedsit.workers.dev/', JSON.stringify(o)); }, from = '', back = 0, secs = 0, on = Date.now();
+  try { var rh = new URL(document.referrer).hostname; if (rh !== location.hostname) from = rh; } catch (e) {}
+  try { var day = new Date().toDateString(), old = localStorage.getItem('drr_day'); back = old && old !== day ? 1 : 0; if (!old) localStorage.setItem('drr_day', day); } catch (e) {}
+  tell({ p: location.pathname.replace(/index\.html$/, ''), r: from, b: back });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { on = Date.now(); return; } secs = Math.round((Date.now() - on) / 1000); if (secs > 2) tell({ t: secs }); });
+}
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/service-worker.js').catch(function () {});
 })();

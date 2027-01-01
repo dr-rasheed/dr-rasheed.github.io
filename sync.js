@@ -1,4 +1,5 @@
 // node sync.js : copies new and changed articles, pages and pictures from the blog into content/. It only adds and updates, it never deletes.
+// The site does not need the blog to live: everything is kept in content/. If the blog stops answering, content/blog-down.txt gets that day's date and build.js takes it from there.
 const fs = require('fs'), crypto = require('crypto');
 const BLOG = 'https://dr-rasheed.blogspot.com', C = __dirname + '/content/';
 // the blog's own feed leaves this article out, so it is asked for by its number
@@ -20,13 +21,20 @@ const link = e => (e.link.find(l => l.rel === 'alternate') || {}).href;
   const old = rd('posts.json', []), by = Object.fromEntries(old.map(p => [p.id, p])); let changed = 0;
   for (const e of E) {
     const u = link(e), id = e.id.$t.split('post-').pop(), html = (e.content || {}).$t || ''; if (!u || !html) continue;
-    const path = new URL(u).pathname, f = path.slice(1, -5).replace(/\//g, '-'); changed += wr('posts/' + f + '.html', html);
+    const path = new URL(u).pathname, f = path.slice(1, -5).replace(/\//g, '-'), had = C + 'posts/' + f + '.html';
+    if (fs.existsSync(had) && html.length < fs.statSync(had).size / 4) { console.log('::warning::KEPT OUR COPY, the blog now has far less text: ' + path); continue; } // length counts letters, size counts bytes (about two a letter)
+    changed += wr('posts/' + f + '.html', html);
     by[id] = { id, u: path, f, t: e.title.$t.replace(/\s+/g, ' ').trim(), l: (e.category || []).map(c => c.term), d: e.published.$t, c: +((e.thr$total || {}).$t || 0) };
   }
   const P = Object.values(by).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : a.id < b.id ? 1 : -1);
   wr('posts.json', '[\n' + P.map(p => JSON.stringify(p)).join(',\n') + '\n]\n');
   const pg = (await J('pages/default?max-results=100')).feed.entry || []; let np = 0;
   for (const e of pg) { const n = (link(e) || '').split('/p/')[1]; const k = n && n.slice(0, -5); if (PAGES.includes(k)) { np++; wr('pages/' + k + '.html', e.content.$t); } }
+  // readers' comments, as plain text
+  const CM = []; for (let i = 1; ; i += 400) { const L = (await J('comments/default?max-results=400&start-index=' + i)).feed.entry || []; CM.push(...L); if (L.length < 400) break; }
+  const plain = h => h.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(n)).replace(/&(nbsp|lt|gt|quot|amp);/g, (m, k) => ({ nbsp: ' ', lt: '<', gt: '>', quot: '"', amp: '&' })[k]).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(بريد إلكتروني)').trim();
+  const notes = CM.filter(e => e['thr$in-reply-to']).map(e => ({ u: new URL(e['thr$in-reply-to'].href).pathname, n: e.author[0].name.$t, d: e.published.$t.slice(0, 10), t: plain((e.content || e.summary || {}).$t || '') })).filter(x => x.t).reverse();
+  if (notes.length >= rd('comments.json', []).length / 2) wr('comments.json', '[\n' + notes.map(x => JSON.stringify(x)).join(',\n') + '\n]\n');
   // pictures, at their full original size
   const shelves = JSON.parse(fs.readFileSync(__dirname + '/shelves.json', 'utf8')), img = rd('images.json', {}), want = new Map();
   const add = (u, size) => { u = u.replace(/&amp;/g, '&'); if (/^https?:\/\/[^/]*(blogspot|googleusercontent)\.com\//.test(u) && !img[u]) want.set(u, size); };
@@ -42,6 +50,7 @@ const link = e => (e.link.find(l => l.rel === 'alternate') || {}).href;
     } catch (e) { bad++; console.log('PICTURE FAILED', u.slice(0, 120), e.message); }
   });
   wr('images.json', JSON.stringify(Object.fromEntries(Object.entries(img).sort()), null, 0).replace(/","/g, '",\n"') + '\n');
-  console.log('blog says', total, '| got', E.length, '| kept', P.length, '| changed', changed, '| pages', np, '| pictures', Object.keys(img).length, 'new', want.size - bad, 'failed', bad);
+  console.log('blog says', total, '| got', E.length, '| kept', P.length, '| changed', changed, '| pages', np, '| comments', notes.length, '| pictures', Object.keys(img).length, 'new', want.size - bad, 'failed', bad);
+  fs.rmSync(C + 'blog-down.txt', { force: true });
   if (E.length < total) console.log('WARNING: the blog has', total - E.length, 'more articles than the feed gave');
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error(e); if (!fs.existsSync(C + 'blog-down.txt')) wr('blog-down.txt', new Date().toISOString().slice(0, 10)); process.exit(1); });

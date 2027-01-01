@@ -115,3 +115,6 @@ mark{background:#f6e3a4;color:#22302a;border-radius:3px;padding:0 1px}mark.hl{cu
 @media(max-width:400px){.brand{font-size:19px}.bks{grid-template-columns:repeat(2,minmax(0,1fr))}.pn{grid-template-columns:1fr}.pn span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.top,.foot,.side,.dock,.ribbon,.vids,.af,#pick,#toast{display:none!important}.read{display:block}.quran-verse,.qa-block,.opinion-box{break-inside:avoid}}
+/* downloads, readers' comments */
+.dls{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;padding-bottom:10px}.dl1{border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;background:var(--card)}.dl1 h2{font-size:23px}.dl1 p{margin:0 0 6px;flex:1}
+.talk{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:0 16px}.talk summary{display:flex;gap:8px;align-items:center;padding:12px 0;cursor:pointer;font-weight:600;color:var(--green)}.talk ul{list-style:none;margin:0;padding:0}.talk li{border-top:1px solid var(--line);padding:12px 0}.talk li span{font-size:14px;margin-inline-start:10px}.af .talk li p{margin:4px 0 0;overflow-wrap:anywhere}

@@ -1,0 +1,185 @@
+<style>
+.st{max-width:900px;margin:0 auto 48px;color:var(--text-primary)}
+.st section{margin:0 0 40px}
+.st h2{font-size:20px;font-weight:800;margin:0 0 4px;line-height:1.5;border:0;padding:0}
+.st h3{font-size:16px;font-weight:800;margin:0 0 10px;line-height:1.5;border:0;padding:0}
+.st p{margin:0;font-size:14px;line-height:1.8;color:var(--text-secondary)}
+.st [hidden]{display:none!important}
+.st-top{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr}
+.st-top div{padding:20px 18px;border-inline-start:1px solid var(--border-color)}
+.st-top div:first-child{border:0}
+.st-top b{display:block;font-size:26px;font-weight:800;line-height:1.3;min-height:34px}
+.st-top div:first-child b{font-size:44px;line-height:1.1;min-height:49px;color:var(--brand-color)}
+.st-top span{display:block;font-size:13px;color:var(--text-secondary);line-height:1.6}
+.st-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brand-color);margin-inline-end:6px}
+.st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.st-tabs{display:inline-flex;border:1px solid var(--border-color);border-radius:10px;overflow:hidden;background:var(--bg-card)}
+.st-tabs button{min-height:44px;padding:0 18px;border:0;background:none;color:var(--text-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.st-tabs button[aria-pressed=true]{background:var(--brand-color);color:var(--brand-contrast)}
+.st-chart{background:var(--bg-card);border:1px solid var(--border-color);border-radius:14px;padding:16px 16px 12px;direction:ltr;position:relative}
+.st-tip{direction:rtl;text-align:center;font-size:14px;min-height:26px;color:var(--text-secondary)}
+.st-tip strong{color:var(--text-primary);font-weight:800}
+.st-bars{height:190px;display:flex;align-items:stretch;border-bottom:1px solid var(--border-color);background:linear-gradient(var(--border-color),var(--border-color)) 0 0/100% 1px no-repeat,linear-gradient(var(--border-color),var(--border-color)) 0 50%/100% 1px no-repeat;touch-action:pan-y}
+.st-bars i{flex:1;display:flex;align-items:flex-end;justify-content:center;padding:0 1px}
+.st-bars i::before{content:"";width:100%;max-width:22px;height:var(--h);background:var(--brand-color);border-radius:4px 4px 0 0;opacity:.72}
+.st-bars i.on::before{opacity:1}
+.st-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);padding-top:6px;min-height:27px}.st-axis span{direction:rtl;unicode-bidi:isolate}
+.st-max{position:absolute;right:16px;top:44px;font-size:12px;color:var(--text-secondary);background:var(--bg-card);padding-left:6px;line-height:1}
+.st details{margin-top:8px}
+.st summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;font-size:14px;font-weight:700;color:var(--brand-color)}
+.st-tbl{max-height:300px;overflow:auto;border:1px solid var(--border-color);border-radius:10px}
+.st-tbl table{width:100%;border-collapse:collapse;margin:0;font-size:14px;font-variant-numeric:tabular-nums}
+.st-tbl th,.st-tbl td{padding:8px 14px;text-align:start;border:0;border-bottom:1px solid var(--border-color);background:none;color:var(--text-primary)}
+.st-two{display:grid;grid-template-columns:1fr 1fr;gap:36px;margin-top:16px}
+.st-list{list-style:none;margin:0;padding:0;min-height:60px}.st.fail section:not(.st-top){display:none}
+.st-list li{margin:0;padding:8px 0;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;line-height:1.6}
+.st-list li::before{content:none}
+.st-list a{color:var(--text-primary);text-decoration:underline;text-decoration-color:var(--border-color);text-underline-offset:4px}
+.st-list a:hover{color:var(--brand-color)}
+.st-list b{font-weight:700;font-variant-numeric:tabular-nums}
+.st-list i{grid-column:1/-1;height:6px;border-radius:3px;background:var(--box-bg);overflow:hidden}
+.st-list i::before{content:"";display:block;height:100%;width:var(--w);background:var(--brand-color);border-radius:3px}
+.st-err{border:1px solid var(--border-color);border-radius:14px;background:var(--bg-card);padding:18px;margin-bottom:24px}
+.st-err button{margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--brand-color);color:var(--brand-contrast);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.st-note{border-top:1px solid var(--border-color);padding-top:16px}
+.st button:focus-visible,.st summary:focus-visible,.st a:focus-visible,.st-bars:focus-visible{outline:2px solid var(--brand-color);outline-offset:2px}
+@media(max-width:640px){.st-top{grid-template-columns:1fr 1fr 1fr}.st-top div{padding:14px 12px}.st-top div:first-child{grid-column:1/-1;border-bottom:1px solid var(--border-color);padding:18px 14px}.st-top div:nth-child(2){border:0}.st-top b{font-size:20px;min-height:26px}.st-two{grid-template-columns:1fr;gap:28px}.st-bars{height:160px}.st-chart{padding:14px 10px 10px}.st-max{right:10px;top:42px}}
+</style>
+<div class="st" id="st">
+  <p class="pg-lead"><span id="st-since">من يقرأ الموسوعة على هذا الموقع الآن، ومن أين، وماذا يقرأ.</span></p>
+
+  <div class="st-err" id="st-err" role="alert" hidden>
+    <p>تعذّر جلب الأرقام الآن. تأكد من اتصالك ثم أعد المحاولة.</p>
+    <button type="button" id="st-again">أعد المحاولة</button>
+  </div>
+
+  <section class="st-top" aria-label="أرقام اليوم" aria-busy="true" id="st-top">
+    <div><b id="st-now">…</b><span><i class="st-dot" aria-hidden="true"></i>يقرؤون الآن</span></div>
+    <div><b id="st-today">…</b><span>قراءة اليوم</span></div>
+    <div><b id="st-avg">…</b><span>المعدل اليومي</span></div>
+    <div><b id="st-time">…</b><span>دقيقة لكل قارئ في اليوم</span></div>
+  </section>
+
+  <section>
+    <div class="st-head">
+      <div><h2>القراءة يوماً بيوم</h2><p id="st-sum">آخر أربعة أسابيع</p></div>
+      <div class="st-tabs" role="group" aria-label="ما الذي يعرضه الرسم"><button type="button" data-k="views" aria-pressed="true">القراءات</button><button type="button" data-k="visitors" aria-pressed="false">القرّاء</button></div>
+    </div>
+    <div class="st-chart">
+      <div class="st-tip" id="st-tip" aria-live="polite"></div>
+      <span class="st-max" id="st-max"></span>
+      <div class="st-bars" id="st-bars" tabindex="0" role="group" aria-label="رسم القراءة اليومية. استعمل السهمين يميناً ويساراً للتنقل بين الأيام"></div>
+      <div class="st-axis"><span id="st-a"></span><span id="st-b"></span></div>
+    </div>
+    <details><summary>عرض الأرقام في جدول</summary><div class="st-tbl"><table><thead><tr><th>اليوم</th><th>القراءات</th><th>القرّاء</th></tr></thead><tbody id="st-rows"></tbody></table></div></details>
+  </section>
+
+  <section>
+    <h2>من أين يقرؤون</h2>
+    <p>عدد القرّاء خلال آخر أربعة أسابيع</p>
+    <div class="st-two">
+      <div><h3>الدول</h3><ol class="st-list" id="st-countries"></ol></div>
+      <div><h3>المدن</h3><ol class="st-list" id="st-cities"></ol></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ماذا يفتحون</h2>
+    <p>الصفحات الأكثر زيارة، بعدد مرات القراءة</p>
+    <ol class="st-list" id="st-pages" style="margin-top:12px"></ol>
+  </section>
+
+  <section>
+    <h2>كيف يصلون</h2>
+    <p id="st-back">الطريق إلى الموسوعة، والجهاز المستعمل</p>
+    <div class="st-two">
+      <div><h3>الطريق</h3><ol class="st-list" id="st-src"></ol></div>
+      <div><h3>الجهاز</h3><ol class="st-list" id="st-dev"></ol></div>
+    </div>
+  </section>
+
+  <p class="st-note">هذه أرقام هذا الموقع وحده، من عدّاد خاص به. لا يستعمل ملفات تعريف الارتباط ولا يحفظ عنوان أي قارئ. يتجدد عدد القرّاء الآن كل دقيقتين ما دامت الصفحة مفتوحة، وبقية الأرقام كل عشر دقائق.</p>
+</div>
+<script>
+//<![CDATA[
+(function () {
+  var API = 'https://mawsooa.rasheedsit.workers.dev/', KEY = 'st_data', TITLES = %%TITLES%%, D, K = 'views', at = -1, left = 15;
+  var $ = function (id) { return document.getElementById('st-' + id); };
+  if (!$('top')) return;
+  var fmt = function (n) { return (+n || 0).toLocaleString('en-US'); };
+  var rn; try { rn = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch (e) {}
+  function land(c) { if (c === 'PS') return 'فلسطين'; try { return rn.of(c); } catch (e) { return c; } }
+  var T = { Amman: 'عم\u0651ان', Irbid: 'إربد', Zarqa: 'الزرقاء', Jeddah: 'جدة', Riyadh: 'الرياض', Mecca: 'مكة', Medina: 'المدينة المنورة', Dammam: 'الدمام', Khobar: 'الخبر', Cairo: 'القاهرة', Giza: 'الجيزة', Alexandria: 'الإسكندرية', 'Kuwait City': 'مدينة الكويت', Dubai: 'دبي', 'Abu Dhabi': 'أبوظبي', Sharjah: 'الشارقة', Doha: 'الدوحة', Manama: 'المنامة', Muscat: 'مسقط', Baghdad: 'بغداد', Basra: 'البصرة', Erbil: 'أربيل', Damascus: 'دمشق', Aleppo: 'حلب', Homs: 'حمص', Beirut: 'بيروت', Jerusalem: 'القدس', Gaza: 'غزة', Algiers: 'الجزائر العاصمة', Oran: 'وهران', Constantine: 'قسنطينة', Casablanca: 'الدار البيضاء', Rabat: 'الرباط', Marrakesh: 'مراكش', Fes: 'فاس', Tangier: 'طنجة', Agadir: 'أكادير', Tunis: 'تونس', Tripoli: 'طرابلس', Benghazi: 'بنغازي', Khartoum: 'الخرطوم', Sanaa: 'صنعاء', Aden: 'عدن', Singapore: 'سنغافورة', Istanbul: 'إسطنبول', London: 'لندن', Paris: 'باريس', Berlin: 'برلين', 'New York': 'نيويورك', Ashburn: 'أشبورن' };
+  var S = { direct: 'مباشرة: رابط محفوظ أو تطبيق', search: 'محركات البحث', youtube: 'يوتيوب', landing: 'صفحة dr-rasheed.com', blog: 'المدونة', social: 'مواقع التواصل', other: 'رابط من موقع آخر' };
+  var V = { mobile: 'الهاتف', desktop: 'الكمبيوتر', tablet: 'الجهاز اللوحي' };
+  function list(id, rows, total) {
+    var ol = $(id), max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat(1));
+    ol.textContent = '';
+    if (!rows.length) { var e = document.createElement('li'); e.textContent = 'لا توجد أرقام كافية بعد.'; ol.appendChild(e); }
+    rows.forEach(function (r) {
+      var li = document.createElement('li'), a = document.createElement(r.u ? 'a' : 'span'), b = document.createElement('b'), i = document.createElement('i');
+      a.textContent = r.t; if (r.u) a.href = r.u;
+      b.textContent = total ? (r.n / total < .01 ? 'أقل من 1%' : Math.round(r.n / total * 100) + '%') : fmt(r.n);
+      i.style.setProperty('--w', (r.n / (total || max) * 100).toFixed(1) + '%'); i.setAttribute('aria-hidden', 'true');
+      li.append(a, b, i); ol.appendChild(li);
+    });
+  }
+  function named(l, map, n) { return l.slice(0, n).map(function (x) { return { t: typeof map === 'function' ? map(x.name) : map[x.name] || x.name, n: x.n }; }); }
+  function sum(l) { return l.reduce(function (a, x) { return a + x.n; }, 0); }
+  function pages(l) { return l.filter(function (p) { return TITLES[p.name]; }).map(function (p) { return { t: TITLES[p.name], u: p.name, n: p.n }; }); }
+  function days(l) { return l.map(function (d) { return { d: new Date(d.day + 'T00:00:00Z'), views: d.views, visitors: d.visitors }; }); }
+  function date(d, full, year) { return new Intl.DateTimeFormat('ar-u-nu-latn', year ? { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' } : full ? { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' } : { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d); }
+  function pick(i) {
+    var L = D.days, b = $('bars').children; if (!L[i]) return;
+    if (b[at]) b[at].className = ''; at = i; b[i].className = 'on';
+    var s = document.createElement('strong'); s.textContent = fmt(L[i][K]) + (K === 'views' ? ' قراءة' : ' قارئ');
+    $('tip').textContent = ''; $('tip').append(s, ' \u00b7 ' + date(L[i].d, 1));
+  }
+  function chart() {
+    var L = D.days, max = Math.max.apply(null, L.map(function (x) { return x[K]; }).concat(1)), step = max > 400 ? 200 : max > 100 ? 50 : max > 20 ? 20 : max > 4 ? 5 : 1, top = Math.ceil(max / step) * step;
+    $('max').textContent = fmt(top); $('bars').textContent = ''; at = -1;
+    L.forEach(function (x) { var i = document.createElement('i'); i.style.setProperty('--h', x[K] ? Math.max(x[K] / top * 100, 1) + '%' : '0'); $('bars').appendChild(i); });
+    if (!L.length) return;
+    $('a').textContent = date(L[0].d); $('b').textContent = date(L[L.length - 1].d);
+    var best = 0; L.forEach(function (x, i) { if (x[K] > L[best][K]) best = i; });
+    pick(best); $('tip').append(' (الأعلى)');
+  }
+  function show(j) {
+    D = { days: days(j.days) };
+    var L = D.days, full = L.length > 1 ? L.slice(0, -1) : L, t = j.seconds;
+    $('now').textContent = fmt(j.online); $('today').textContent = fmt(j.today);
+    $('avg').textContent = fmt(Math.round(full.reduce(function (a, d) { return a + d.views; }, 0) / (full.length || 1)));
+    $('time').textContent = Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2);
+    $('sum').textContent = fmt(L.reduce(function (a, d) { return a + d.views; }, 0)) + ' قراءة في آخر أربعة أسابيع';
+    if (j.since) $('since').textContent = 'قُرئت صفحات هذا الموقع ' + fmt(j.total) + ' مرة منذ ' + date(new Date(j.since + 'T00:00:00Z'), 0, 1) + '.';
+    chart();
+    $('rows').textContent = '';
+    L.slice().reverse().forEach(function (d) { var r = $('rows').insertRow(); [date(d.d, 1), fmt(d.views), fmt(d.visitors)].forEach(function (c) { r.insertCell().textContent = c; }); });
+    list('countries', named(j.countries, land, 8)); list('cities', named(j.cities, T, 8)); list('pages', pages(j.pages).slice(0, 10));
+    var s = named(j.sources, S, 7), d = named(j.devices, V, 3); list('src', s, sum(s)); list('dev', d, sum(d));
+    var u = {}; j.readers.forEach(function (q) { u[q.name] = q.n; });
+    if (u.back) $('back').textContent = Math.round(u.back / (u.back + (u.new || 0)) * 100) + '% من القر\u0651اء عادوا إلى الموسوعة مرة أخرى';
+    $('top').removeAttribute('aria-busy');
+  }
+  function load(quiet) {
+    $('err').hidden = true; document.getElementById('st').classList.remove('fail');
+    return fetch(API).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) {
+      if (quiet) { $('now').textContent = fmt(j.online); $('today').textContent = fmt(j.today); } else show(j);
+      try { sessionStorage.setItem(KEY, JSON.stringify([Date.now(), j])); } catch (e) {}
+    }).catch(function () { if (!quiet) { $('err').hidden = false; document.getElementById('st').classList.add('fail'); ['now', 'today', 'avg', 'time'].forEach(function (k) { $(k).textContent = '-'; }); } });
+  }
+  var B = $('bars');
+  function point(e) { var r = B.getBoundingClientRect(); if (D) pick(Math.min(D.days.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * D.days.length)))); }
+  B.addEventListener('pointermove', point); B.addEventListener('pointerdown', point);
+  B.addEventListener('keydown', function (e) { var s = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (s && D) { e.preventDefault(); pick(Math.min(D.days.length - 1, Math.max(0, at + s))); } });
+  document.querySelector('.st-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; K = b.dataset.k;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); if (D) chart();
+  });
+  $('again').addEventListener('click', function () { load(); });
+  var c; try { c = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+  try { if (c && Date.now() - c[0] < 12e4) show(c[1]); else load(); } catch (e) { load(); }
+  setInterval(function () { if (!document.hidden && D && left-- > 0) load(true); }, 12e4);
+})();
+//]]>
+</script>

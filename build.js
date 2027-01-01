@@ -1,8 +1,9 @@
 // node build.js : builds the whole site from content/ into dist/. No packages needed.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), zlib = require('zlib');
 const SITE = 'https://dr-rasheed.github.io', BLOG = 'https://dr-rasheed.blogspot.com';
-// which site search engines should show for an article: BLOG or SITE
-const MAIN = BLOG;
+// The blog is the address search engines show, as long as it is there. After two weeks without an answer (see sync.js) this site takes over by itself.
+const DOWN = __dirname + '/content/blog-down.txt', ALIVE = !fs.existsSync(DOWN) || Date.now() - Date.parse(fs.readFileSync(DOWN, 'utf8')) < 14 * 864e5;
+const MAIN = ALIVE ? BLOG : SITE;
 const BOOKS = 'https://github.com/dr-rasheed/dr-rasheed.github.io/releases/download/books/';
 const D = __dirname + '/', C = D + 'content/', O = D + 'dist/';
 const rd = f => fs.readFileSync(D + f, 'utf8'), js = f => JSON.parse(rd(f));
@@ -40,7 +41,7 @@ const local = href => { // address of our own copy, or null
   const l = /^\/search\/label\/(.+)$/.exec(u); if (l) { const s = shelfOf[key(decodeURIComponent(l[1]).split('|').pop().trim())]; return s ? s.url : null; }
   if (byPath[u]) return u + (m[3] || ''); if (u === '/') return '/'; return /^\/p\/[\w-]+\.html$/.test(u) && PAGE_OK.has(u.slice(3, -5)) ? u + (m[3] || '') : null;
 };
-const PAGE_OK = new Set('about,live,roadmap,terms,privacy-policy,copyright-france,support-research,certificate1,books,ayah,questions,differences,search,advanced-search,notes,my-history,sync,help,doi,offline'.split(','));
+const PAGE_OK = new Set('about,live,roadmap,terms,privacy-policy,copyright-france,support-research,certificate1,books,ayah,questions,differences,search,advanced-search,notes,my-history,sync,help,doi,offline,stats'.split(','));
 const fixLinks = h => h.replace(/href="([^"]+)"/g, (m, u) => { const a = local(u[0] === '/' ? BLOG + u : u); return a ? 'href="' + esc(a) + '"' : u[0] === '/' ? 'href="' + BLOG + u + '"' : m; }).replace(/<a\b([^>]*href="\/[^>]*)>/g, (m, a) => '<a' + a.replace(/\s(?:target|rel)="[^"]*"/g, '') + '>');
 
 /* ---------- pictures ---------- */
@@ -64,7 +65,9 @@ const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></s
 const I = { find: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5', menu: 'M4 7h16M4 12h16M4 17h16', x: 'M6 6l12 12M18 6L6 18', list: 'M4 6h12M4 12h16M4 18h9', type: 'M4 19l5-14 5 14M6 14h6M16 19l2.5-7 2.5 7M17 17h3', star: 'M12 4l2.4 5 5.6.8-4 3.9.9 5.5L12 16.6 7.1 19.2l.9-5.5-4-3.9 5.6-.8z', note: 'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12.500h5', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', play: 'M8 5l11 7-11 7z', up: 'M12 20V5M6 11l6-6 6 6', chat: 'M4 5h16v11H10l-5 4v-4H4z', quote: 'M5 7h5v5c0 3-2 5-4 5M14 7h5v5c0 3-2 5-4 5' };
 const NAV = [['/p/advanced-search.html', 'المقالات'], ['/p/books.html', 'الكتب'], ['/p/live.html', 'المحاضرات'], ['/p/ayah.html', 'المصحف'], ['/p/questions.html', 'الأسئلة'], ['/p/differences.html', 'الفروق'], ['/p/roadmap.html', 'ابدأ من هنا'], ['/p/about.html', 'عن الدكتور']];
 const V = require('crypto').createHash('sha1').update(rd('src/style.css') + rd('src/fonts.css') + rd('src/app.js') + rd('src/service-worker.js') + P.map(p => p.u + p.t + p.raw).join('')).digest('hex').slice(0, 8);
+const NAMES = {}; // page address -> title, for the stats page
 function page(f, o) {
+  NAMES['/' + f] = o.title;
   const url = '/' + f.replace(/^index\.html$/, ''), nav = NAV.map(([h, t]) => `<a href="${h}"${h === url ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   out(f, `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -86,8 +89,8 @@ ${o.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <dialog id="menu" class="sheet" aria-label="القائمة"><button class="ib x" type="button" data-close aria-label="إغلاق">${ic(I.x)}</button><nav>${nav}<a href="/p/notes.html">مكتبتي</a><a href="/p/offline.html">تحميل الموسوعة</a></nav></dialog>
 <main id="main">${o.body}</main>
 <footer class="foot"><div class="in"><div><strong>أ.د. رشيد الجراح</strong><p>أستاذ اللغويات، جامعة اليرموك. كل المقالات والكتب هنا مجانية.</p></div>
-<nav aria-label="روابط"><a href="/p/offline.html">تحميل الموسوعة</a><a href="/p/doi.html">المعرّفات الرقمية</a><a href="/p/certificate1.html">شهادة القراءة</a><a href="/p/support-research.html">دعم البحث</a><a href="/p/help.html">المساعدة</a></nav>
-<nav aria-label="حسابات الدكتور"><a href="https://www.youtube.com/@DrRasheed-official-channel" rel="noopener">يوتيوب</a><a href="https://t.me/dr_Rasheed_com" rel="noopener">تيليجرام</a><a href="https://whatsapp.com/channel/0029Vb5cyBKDTkKC7JLyY71M" rel="noopener">واتساب</a><a href="https://www.tiktok.com/@rasheedjarrah" rel="noopener">تيك توك</a><a href="${BLOG}/" rel="noopener">المدونة</a></nav>
+<nav aria-label="روابط"><a href="/p/offline.html">تحميل الموسوعة</a><a href="/p/doi.html">المعرّفات الرقمية</a><a href="/p/certificate1.html">شهادة القراءة</a><a href="/p/support-research.html">دعم البحث</a><a href="/p/stats.html">إحصائيات الموقع</a><a href="/p/help.html">المساعدة</a></nav>
+<nav aria-label="حسابات الدكتور"><a href="https://www.youtube.com/@DrRasheed-official-channel" rel="noopener">يوتيوب</a><a href="https://t.me/dr_Rasheed_com" rel="noopener">تيليجرام</a><a href="https://whatsapp.com/channel/0029Vb5cyBKDTkKC7JLyY71M" rel="noopener">واتساب</a><a href="https://www.tiktok.com/@rasheedjarrah" rel="noopener">تيك توك</a>${ALIVE ? `<a href="${BLOG}/" rel="noopener">المدونة</a>` : ''}</nav>
 <nav aria-label="الحقوق"><a href="/p/terms.html">سياسة الاستخدام</a><a href="/p/privacy-policy.html">الخصوصية</a><a href="/p/copyright-france.html">الحقوق محفوظة 9H2F1R2</a></nav></div></footer>
 <div id="toast" role="status"></div>
 <script src="/app.js?${V}" defer></script>${o.foot || ''}
@@ -100,6 +103,9 @@ const row = p => `<li><a href="${p.u}" data-u="${p.u}"><b>${esc(p.t)}</b><span>$
 /* ---------- articles ---------- */
 // every table gets one scroll wrapper, also when the author's page had none
 const wrapTables = h => h.replace(/(<div class="table-wrap">\s*)?<table\b[\s\S]*?<\/table>/g, (m, w) => w ? m : '<div class="table-wrap">' + m + '</div>');
+const TALK = {}; (fs.existsSync(C + 'comments.json') ? js('content/comments.json') : []).forEach(c => (TALK[c.u] = TALK[c.u] || []).push(c));
+const talk = p => { const L = TALK[p.u] || [], add = ALIVE ? `<a href="${BLOG + p.u}#comments" rel="noopener">${ic(I.chat)}اكتب تعليقك</a>` : `<a href="https://t.me/dr_Rasheed_com" rel="noopener">${ic(I.chat)}شاركنا رأيك على تيليجرام</a>`;
+  return (L.length ? `<details class="talk"><summary>${ic(I.chat)}تعليقات القرّاء (${L.length})</summary><ul>${L.map(c => `<li><b><bdi>${esc(c.n === 'Anonymous' ? 'قارئ' : c.n)}</bdi></b><span class="mut">${esc(dateAr(c.d))}</span><p dir="auto">${esc(c.t).replace(/\n+/g, '<br>')}</p></li>`).join('')}</ul></details>` : '') + `<p>${add}</p>`; };
 P.forEach(p => { p.txt = text(p.h); p.min = Math.max(1, Math.round(p.txt.split(' ').length / 180)); });
 P.forEach(p => {
   let h = p.h.replace(/<script[\s\S]*?<\/script>|<ins\b[\s\S]*?<\/ins>/g, '').replace(/\son\w+="[^"]*"/g, ''), n = 0; const toc = [];
@@ -114,7 +120,7 @@ P.forEach(p => {
 ${p.v.length ? `<div class="vids">${p.v.map(v => `<a href="${esc(v[0])}" rel="noopener" target="_blank">${ic(I.play)}<span><b>${esc(v[1] || 'التسجيل على يوتيوب')}</b>${v[2] ? `<small>${esc(v[2])}</small>` : ''}</span></a>`).join('')}</div>` : ''}</header>
 <aside class="side"><div class="tools"><button type="button" data-open="look">${ic(I.type)}الخط والشكل</button><button type="button" id="fav" aria-pressed="false">${ic(I.star)}<span>أضفها للمفضلة</span></button><button type="button" id="cite">${ic(I.quote)}انسخ التوثيق</button></div>${tl ? `<nav class="toc" aria-label="عناوين المقالة"><h2>في هذه المقالة</h2>${tl}</nav>` : ''}</aside>
 <div class="body" id="body">${h}</div>
-<footer class="af">${doi ? `<p>المعرّف الرقمي: <a href="https://doi.org/${doi[0]}" rel="noopener"><bdi>${doi[0]}</bdi></a></p>` : ''}<p><a href="${BLOG + p.u}#comments" rel="noopener">${ic(I.chat)}${p.c ? 'اقرأ التعليقات (' + p.c + ') وشارك على المدونة' : 'اترك تعليقك على المدونة'}</a></p>
+<footer class="af">${doi ? `<p>المعرّف الرقمي: <a href="https://doi.org/${doi[0]}" rel="noopener"><bdi>${doi[0]}</bdi></a></p>` : ''}${talk(p)}
 <nav class="pn" aria-label="بقية السلسلة">${prev ? `<a href="${prev.u}"><small>السابقة</small>${esc(prev.t)}</a>` : '<span></span>'}${next ? `<a class="nx" href="${next.u}"><small>التالية</small>${esc(next.t)}</a>` : `<a class="nx" href="${s.url}"><small>انتهت السلسلة</small>كل مقالات ${esc(s.title)}</a>`}</nav></footer>
 </article>
 <div class="dock">${tl ? `<button type="button" data-open="tocd">${ic(I.list)}العناوين</button>` : ''}<button type="button" data-open="look">${ic(I.type)}الخط</button><button type="button" id="fav2" aria-pressed="false">${ic(I.star)}المفضلة</button><button type="button" id="totop">${ic(I.up)}الأول</button></div>
@@ -154,7 +160,9 @@ page('p/doi.html', { title: 'المعرّفات الرقمية (DOI) | أ.د. ر
 page('p/search.html', { title: 'البحث في الموسوعة | أ.د. رشيد الجراح', noindex: 1, desc: 'بحث في نصوص كل المقالات.', body: head('البحث') + `<div class="in srch"><form class="sf" role="search" id="sform"><label class="vh" for="sq">ابحث في نصوص كل المقالات</label><input id="sq" name="q" type="search" autocomplete="off" placeholder="كلمة أو جملة، أو آية مثل: البقرة 255"><button class="btn main" type="submit">${ic(I.find)}ابحث</button></form><p class="mut" id="sinfo" role="status">البحث في نصوص ${P.length} مقالة كاملة. لا يهم التشكيل ولا الهمزات.</p><div id="sres"></div><button class="btn" type="button" id="smore" hidden>نتائج أكثر</button></div>` });
 page('p/notes.html', { title: 'مكتبتي | أ.د. رشيد الجراح', noindex: 1, desc: 'المفضلة والملاحظات وسجل القراءة.', body: head('مكتبتي', 'المفضلة والملاحظات وسجل القراءة. محفوظة في متصفحك هذا فقط، فنزّل نسخة احتياطية إذا كانت مهمة لك.') + '<div class="in mine" id="mine"></div>' });
 page('p/help.html', { title: 'المساعدة | أ.د. رشيد الجراح', canon: SITE + '/p/help.html', desc: 'كيف تبحث وتقرأ وتحفظ ملاحظاتك في الموسوعة.', body: head('المساعدة') + `<div class="in prose"><h2>كيف أبحث؟</h2><p>اكتب كلمة أو جملة في <a href="/p/search.html">صفحة البحث</a>. البحث في النصوص الكاملة، ولا يهم التشكيل ولا الهمزات. وللبحث عن آية اكتب اسم السورة ورقمها، مثل «البقرة 255».</p><h2>كيف أعرف أين ذُكرت آية؟</h2><p>اضغط على اسم السورة ورقمها تحت أي آية في المقالة، فتظهر المقالات الأخرى التي ذكرتها. أو افتح <a href="/p/ayah.html">المصحف</a> واضغط على الآية.</p><h2>كيف أظلل أو أكتب ملاحظة؟</h2><p>حدّد أي نص داخل المقالة، فيظهر شريط التظليل والملاحظة ونسخ الاقتباس مع مصدره. تجدها كلها في <a href="/p/notes.html">مكتبتي</a>.</p><h2>هل تُحفظ صفحتي عند الإغلاق؟</h2><p>نعم. يتذكر الموقع أين وقفت في كل مقالة، ويعرض عليك إكمالها في الصفحة الرئيسية.</p><h2>كيف أنقل ملاحظاتي إلى جهاز آخر؟</h2><p>من <a href="/p/notes.html">مكتبتي</a> نزّل نسخة احتياطية، وافتحها في الجهاز الآخر بزر «استرجع نسخة». والنسخة نفسها تعمل في ملف الأوفلاين.</p><h2>هل أقرأ بلا إنترنت؟</h2><p>الصفحات التي فتحتها تبقى متاحة بلا إنترنت. وللموسوعة كاملة <a href="/p/offline.html">نزّل الملف</a>.</p></div>` });
-page('p/offline.html', { title: 'تحميل الموسوعة | أ.د. رشيد الجراح', canon: MAIN + '/p/offline.html', desc: 'الموسوعة كاملة في ملف واحد للقراءة بلا إنترنت.', body: head('تحميل الموسوعة', `كل المقالات في ملف واحد للقراءة بلا إنترنت، مع بحث وتظليل وملاحظات.`) + `<div class="in prose"><p>الملف يُجهَّز على جهازك من آخر نسخة للمقالات، ويعمل على الأندرويد والحاسوب، ومعه نسخة EPUB للآيفون.</p><p><a class="btn main" href="${BLOG}/p/offline.html">${ic(I.down)}افتح صفحة التحميل</a></p></div>` });
+const DL = require('./offline.js')({ P, groups, dateAr, IMG, SITE, ID: BLOG, surahs: js('tools/ayah/surahs.json').map(x => x[0]) }), dz = n => Math.round(n / 1048576) + ' ميغابايت', day = new Date().toISOString().slice(0, 10);
+const give = (f, as, t, d, n, main) => `<article class="dl1"><h2>${t}</h2><p>${d}</p><a class="btn${main ? ' main' : ''}" href="/download/${f}" download="${as}">${ic(I.down)}نزّلها<small>${dz(n)}</small></a></article>`;
+page('p/offline.html', { title: 'تحميل الموسوعة | أ.د. رشيد الجراح', canon: SITE + '/p/offline.html', desc: 'الموسوعة كاملة في ملف واحد للقراءة بلا إنترنت.', body: head('تحميل الموسوعة', `${P.length} مقالة في ملف واحد تقرؤه بلا إنترنت. آخر تجهيز: ${DL.date}.`) + `<div class="in dls">${give('mawsooa-pictures.html', `موسوعة رشيد الجراح بالصور ${day}.html`, 'للأندرويد والحاسوب، بالصور', 'بحث في كل النصوص وتظليل وملاحظات ومفضلة. افتح الملف بمتصفح Chrome أو Edge أو Firefox.', DL.pics, 1)}${give('mawsooa.html', `موسوعة رشيد الجراح ${day}.html`, 'للأندرويد والحاسوب، بلا صور', 'الملف نفسه وأخفّ. الصور تظهر فيه عند الاتصال بالإنترنت.', DL.text)}${give('mawsooa.epub', `موسوعة رشيد الجراح ${day}.epub`, 'للآيفون والآيباد', 'كتاب إلكتروني EPUB. افتحه من التنزيلات فينفتح في تطبيق «الكتب».', DL.book)}</div><div class="in prose"><h2>الكتب المطبوعة</h2><p>${books.length} كتاباً بصيغة PDF في <a href="/p/books.html">صفحة الكتب</a>.</p></div>` });
 page('404.html', { title: 'الصفحة غير موجودة | أ.د. رشيد الجراح', noindex: 1, desc: 'الصفحة غير موجودة.', body: head('الصفحة غير موجودة', 'ربما تغيّر الرابط. ابحث عن المقالة بكلمة من عنوانها.') + `<div class="in srch"><form class="sf" action="/p/search.html" role="search"><label class="vh" for="nq">ابحث</label><input id="nq" name="q" type="search"><button class="btn main" type="submit">${ic(I.find)}ابحث</button></form><p class="more"><a href="/">الصفحة الرئيسية</a></p></div>` });
 
 /* ---------- tools that already exist on the blog, rebuilt from the same articles ---------- */
@@ -165,14 +173,15 @@ const swap = (h, L) => L.reduce((a, [x, y]) => { if (!a.includes(x)) throw Error
 const HOMEJS = [["HOME = 'https://dr-rasheed.blogspot.com'", "HOME = location.origin"], ['if (location.origin !== HOME) return;', 'return;']];
 const tool = (name, f) => { execFileSync(process.execPath, [D + 'tools/' + name + '/build.js', tmp + 'posts.json', tmp + name + '.html'], { stdio: ['ignore', 'pipe', 'inherit'] }); return f(fs.readFileSync(tmp + name + '.html', 'utf8')); };
 const wrap = (h) => `<div class="in old">${h}</div>`;
-const ay = tool('ayah', h => swap(h, HOMEJS)), qu = tool('questions', h => swap(h, HOMEJS.concat([["fetch('/feeds/posts/default/' + id + '?alt=json').then(function (r) { if (!r.ok) throw 0; return r.json(); })", "fetch('/' + DATA.filter(function (p) { return p[2] === id; })[0][0] + '.html').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return { entry: { content: { $t: t } } }; })"]]))), df = fixLinks(rd('content/pages/differences.html'));
+const ay = tool('ayah', h => swap(h, HOMEJS)), qu = tool('questions', h => swap(h, HOMEJS.concat([["fetch('/feeds/posts/default/' + id + '?alt=json').then(function (r) { if (!r.ok) throw 0; return r.json(); })", "fetch('/' + DATA.filter(function (p) { return p[2] === id; })[0][0] + '.html').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) { return { entry: { content: { $t: t } } }; })"]]))), df = fixLinks(rd('content/pages/differences.html')).split('cite="' + BLOG).join('cite="');
 const canonP = n => MAIN + '/p/' + n + '.html';
 page('p/ayah.html', { title: 'المصحف | أ.د. رشيد الجراح', canon: canonP('ayah'), desc: 'كل آية ذكرها الدكتور رشيد الجراح في مقالاته، مع روابط مواضعها.', head: ICON, body: head('المصحف') + wrap(ay) });
 page('p/questions.html', { title: 'بنك الأسئلة | أ.د. رشيد الجراح', canon: canonP('questions'), desc: 'أسئلة طرحها الدكتور رشيد الجراح في مقالاته وأجاب عنها.', head: ICON, body: head('بنك الأسئلة') + wrap(qu) });
 page('p/differences.html', { title: 'قاموس الفروق | أ.د. رشيد الجراح', canon: canonP('differences'), desc: 'الفرق بين كلمات قرآنية متقاربة، بنص الدكتور رشيد الجراح.', head: ICON, body: head('قاموس الفروق') + wrap(df) });
-const shim = `<script>window.AppStore={getLmsData:function(){var s={};try{s=JSON.parse(localStorage.getItem('dr_rasheed_offline_reader_v1'))||{}}catch(e){}var T=${JSON.stringify(Object.fromEntries(P.map(p => [p.u, p.t]))).replace(/</g, '\\u003c')},o={};Object.keys(s.read||{}).forEach(function(u){var k=u.replace(/^https?:\\/\\/[^\\/]+/,'');if(T[k])o[k]={url:k,title:T[k],percent:100,date:s.read[u]>1?s.read[u]:Date.now()}});return o}};window.BlogIndex={getTotalCount:function(){return ${P.length}},getTotalCountAsync:function(){return Promise.resolve(${P.length})}};</script>`;
+const kit = `<script>window.SeriesKit={progress:function(){var s={},o={},c=function(u){return u.replace(/^https?:\\/\\/[^\\/]+/,'')};try{s=JSON.parse(localStorage.getItem('dr_rasheed_offline_reader_v1'))||{}}catch(e){}Object.keys(s.pos||{}).forEach(function(u){o[c(u)]={percent:Math.min(89,Math.round(s.pos[u]*100))}});Object.keys(s.read||{}).forEach(function(u){o[c(u)]={percent:100}});return o}};</script>`;
+const shim = `<script>window.AppStore={getLmsData:function(){var s={};try{s=JSON.parse(localStorage.getItem('dr_rasheed_offline_reader_v1'))||{}}catch(e){}var T=${JSON.stringify(Object.fromEntries(P.map(p => [p.u, p.t]))).replace(/</g, '\\u003c')},o={};Object.keys(s.read||{}).forEach(function(u){var k=u.replace(/^https?:\\/\\/[^\\/]+/,'');if(T[k])o[k]={url:k,title:T[k],percent:100,date:s.read[u]>1?s.read[u]:Date.now()}});return o}};window.BlogIndex={getTotalCount:function(){return ${P.length}},getTotalCountAsync:function(){return Promise.resolve(${P.length})}};\n${rd('src/belts.js')}</script>`;
 [['live', 'المحاضرات والبث المباشر', 'محاضرات الدكتور رشيد الجراح بصوته، والبث المباشر.'], ['roadmap', 'ابدأ من هنا', 'كل المقالات بالترتيب الذي كُتبت به، من الأقدم إلى الأحدث.'], ['about', 'عن الدكتور', 'السيرة الذاتية للأستاذ الدكتور رشيد الجراح.'], ['terms', 'سياسة الاستخدام', 'ضوابط استخدام محتوى الموقع.'], ['privacy-policy', 'سياسة الخصوصية', 'كيف يتعامل الموقع مع بياناتك.'], ['copyright-france', 'الملكية الفكرية', 'تسجيل المحتوى لدى Copyright France.'], ['support-research', 'دعم البحث العلمي', 'كيف تدعم هذا العمل.'], ['certificate1', 'شهادة القراءة', 'شهادة بالمقالات التي قرأتها.']].forEach(([n, t, d]) => {
-  let h = fixLinks(fixPics(rd('content/pages/' + n + '.html'), '/p/' + n)); if (n === 'certificate1') h = shim + h;
+  let h = fixLinks(fixPics(rd('content/pages/' + n + '.html'), '/p/' + n)); if (n === 'privacy-policy') { const at = '<div id="p-content-ar" class="p-section active" style="direction: rtl; text-align: start;">'; h = swap(h, [[at, at + rd('src/privacy.html')]]); } if (n === 'roadmap') h = kit + h; if (n === 'certificate1') h = shim + swap(h, [["'dr-rasheed.blogspot.com'", "'dr-rasheed.github.io'"]]);
   page('p/' + n + '.html', { title: t + ' | أ.د. رشيد الجراح', canon: canonP(n), desc: d, noindex: n === 'certificate1', head: ICON, body: head(t) + wrap(h) });
 });
 
@@ -188,6 +197,10 @@ hm = hm.replace('%%HQ%%', () => stepq.slice(0, 4).map(qa).join('') + `<script ty
   .replace('%%DOC%%', () => `<img src="/img/${IMG[por.replace(/&amp;/g, '&')]}" alt="أ.د. رشيد الجراح" width="220" height="220" loading="lazy"><div><h2>عن الدكتور</h2><p>${esc(bio)}</p><p class="more"><a href="/p/about.html">السيرة الذاتية كاملة</a><a href="/p/live.html">محاضراته بصوته</a></p></div>`);
 fs.writeFileSync(O + 'index.html', hm);
 
+/* ---------- reader numbers ---------- */
+const TITLES = Object.fromEntries(Object.entries(NAMES).concat(P.map(p => [p.u, p.t])).map(([u, t]) => [u, t.replace(/\s*\|\s*أ\.د\. رشيد الجراح$/, '')])); TITLES['/'] = 'الصفحة الرئيسية';
+page('p/stats.html', { title: 'إحصائيات الموقع | أ.د. رشيد الجراح', canon: SITE + '/p/stats.html', desc: 'من يقرأ الموسوعة على هذا الموقع، ومن أين، وماذا يقرأ.', body: head('إحصائيات الموقع') + wrap(rd('tools/stats/page.html').replace('%%TITLES%%', () => JSON.stringify(TITLES).replace(/</g, '\\u003c'))) });
+
 /* ---------- search index ---------- */
 const words = new Map(); P.forEach((p, i) => { const t = norm(p.txt), c = new Map(); t.split(' ').forEach(w => { if (w.length > 1 && w.length < 20) c.set(w, (c.get(w) || 0) + 1); }); c.forEach((n, w) => { let a = words.get(w); if (!a) words.set(w, a = []); a.push(i.toString(36).padStart(2, '0') + Math.min(n, 35).toString(36)); }); out('data/t/' + i + '.txt', p.txt); });
 const core = w => w.replace(/^(?:وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك)(?=.{3})/, ''), W = [...words.keys()].sort((a, b) => { const x = core(a), y = core(b); return x < y ? -1 : x > y ? 1 : a < b ? -1 : 1; }), STEP = 1500;
@@ -195,6 +208,7 @@ for (let i = 0; i * STEP < W.length; i++) out('data/w/' + i + '.json', JSON.stri
 out('data/words.txt', W.join('\n'));
 const sur = js('tools/ayah/surahs.json').map(s => s[0]);
 out('data/posts.json', JSON.stringify({ step: STEP, v: V, sur, s: SH.map(s => s.title), p: P.map(p => [p.u, p.t, p.s.i, dateAr(p.date), p.min]) }));
+out('data/count.js', `_upd(${P.length})`); // the downloaded file asks for this to see if there are newer articles
 out('data/ayah.json', JSON.stringify({ i: /IDX = '([^']*)'/.exec(ay)[1], sur }));
 
 /* ---------- the rest ---------- */
