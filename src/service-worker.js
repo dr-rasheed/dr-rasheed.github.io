@@ -21,7 +21,7 @@ async function fill(s) {
   try {
     const l = await (await fetch('/data/all.json', { cache: 'no-cache' })).json(), c = await caches.open(KEEP); let n = 0;
     todo = l.f.filter(x => s.have[x[0]] !== x[1]); s.total = l.b; s.got = l.b - todo.reduce((a, x) => a + x[2], 0); s.err = '';
-    await Promise.all(Array.from({ length: 6 }, async () => { for (let x; s.want && (x = todo.shift());) { const r = await fetch(x[0], { cache: 'no-cache' }); if (!r.ok) throw Error(x[0] + ' ' + r.status); await c.put(x[0], r); s.have[x[0]] = x[1]; s.got += x[2]; if (++n % 25 === 0) await note(s); } }));
+    await Promise.all(Array.from({ length: 16 }, async () => { for (let x; s.want && (x = todo.shift());) { const r = await fetch(x[0], { cache: 'no-cache', signal: AbortSignal.timeout(12e4) }); if (!r.ok) throw Error(x[0] + ' ' + r.status); await c.put(x[0], r); s.have[x[0]] = x[1]; s.got += x[2]; if (++n % 25 === 0) await note(s); } }));
     if (s.want) { // what the site no longer has is removed
       const on = new Set(l.f.map(x => new URL(x[0], location.origin).href).concat(location.origin + MARK)); for (const k of await c.keys()) if (!on.has(k.url)) await c.delete(k);
       s.have = Object.fromEntries(l.f.map(x => [x[0], x[1]])); s.done = 1; s.at = Date.now();
